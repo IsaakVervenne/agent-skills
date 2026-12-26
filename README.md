@@ -44,8 +44,8 @@ tells you so. `project-status` and `scope-audit` can read issues and pull reques
 | Codex ([docs](https://learn.chatgpt.com/docs/build-skills)) | `~/.agents/skills/` | `.agents/skills/` |
 | Gemini CLI ([docs](https://geminicli.com/docs/cli/skills/)) | `~/.gemini/skills/` or `~/.agents/skills/` | `.gemini/skills/` or `.agents/skills/` |
 
-I use these skills in Claude Code. The Codex and Gemini CLI rows come from their documentation, and I have not tried this
-repository there. The rule that the three expensive skills start only by name is a setting of Claude Code. Another agent may
+These skills were made for Claude Code and tried there. The Codex and Gemini CLI rows come from their documentation, and
+nobody has tried this repository there yet. The rule that the three expensive skills start only by name is a setting of Claude Code. Another agent may
 ignore it.
 
 ## shots
@@ -81,8 +81,8 @@ office documents and draw.io diagrams. The last two need LibreOffice or draw.io 
 in a scripted way. [Playwright Test](https://playwright.dev/docs/test-snapshots) compares screenshots with a committed
 baseline, with a fixed clock, masks and several browsers. Use it for regression tests in CI.
 [shot-scraper](https://shot-scraper.datasette.io) is simpler for pictures in documentation. `shots` is built on Playwright
-and adds the layout checks, the contact sheets and the short report. I found none of those three in the documentation of
-these tools.
+and adds the layout checks, the contact sheets and the short report. The documentation of these tools, read in December
+2026, mentions none of those three.
 
 **Limits.** Chromium only. A clean report means that the checks passed, and somebody still has to look. Fonts differ per
 system, so compare runs from the same machine.
@@ -105,8 +105,8 @@ prevents a common mistake in generated explanations: a number that does not foll
 
 **When something else fits better.** For how a codebase fits together, see
 [walkthrough](https://github.com/alexanderop/walkthrough), which makes clickable diagrams. For lecture slides with
-animations, see [Make Slides](https://weihaoqu.github.io/learnAIDoc/wiki/make-slides-interactive-teaching/). I read their
-descriptions and did not test them.
+animations, see [Make Slides](https://weihaoqu.github.io/learnAIDoc/wiki/make-slides-interactive-teaching/). This
+comparison rests on their descriptions, not on a test.
 
 ## project-status
 
@@ -172,12 +172,12 @@ and offers to fix it directly. The benchmark runs on your machine, so it says no
 
 ## How this was made
 
-I wrote these skills for my own work and rewrote them for this repository. The code and texts were made with AI coding
+I made these skills for my own work, and they were rewritten for this repository. The code and texts were made with AI coding
 agents, mainly Claude Code. I decided what they should do and reviewed the result.
 
 [CI](.github/workflows/ci.yml) runs the tests of `shots` on Linux and Windows. macOS is not tested. A skill is a text that
-steers a model, so its result differs from run to run, and no automatic test covers that. I tried each skill on a small
-invented or public project before publishing it.
+steers a model, so its result differs from run to run, and no automatic test covers that. Each skill was tried
+once or twice on a small invented or public project.
 
 Bugs and ideas are welcome as issues: see [CONTRIBUTING.md](CONTRIBUTING.md). Security problems:
 [SECURITY.md](SECURITY.md).
