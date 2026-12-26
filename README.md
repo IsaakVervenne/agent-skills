@@ -9,6 +9,7 @@ agent loads when a task calls for it. Each folder in [`skills/`](skills) works o
 | [`shots`](#shots) | Your agent checks its own visual work: a fixed set of screenshots, layout checks and a short report |
 | [`step-through`](#step-through) | An HTML page that walks through a worked example with the arrow keys |
 | [`project-status`](#project-status) | A one-minute overview of a project: done, left, and what waits for you |
+| [`scope-audit`](#scope-audit) | A second opinion on whether the work still fits the goal, and a shorter route |
 
 ## Install
 
@@ -110,6 +111,19 @@ Claude Code can answer this question without a skill too. The skill adds a fixed
 verified work, and the habit of naming what it could not check.
 
 [Instructions for the agent](skills/project-status/SKILL.md)
+
+## scope-audit
+
+Ask *"Why is this taking so long?"* or *"Are we overdoing this?"*. The skill writes the goal as one test that somebody can
+observe, follows the shortest path through the code to see what works, and compares that with where the changes went. You get
+a verdict, a list of what to keep, simplify, postpone or drop, and the shortest route to a first useful version.
+
+In a trial on an invented project, it found that a status file called a feature done although no page used it, and that 94%
+of the added code served no goal of the first version.
+
+It is an opinion based on commits and documents. It does not know how many hours you worked, and it says so.
+
+[Instructions for the agent](skills/scope-audit/SKILL.md)
 
 ## How this was made
 

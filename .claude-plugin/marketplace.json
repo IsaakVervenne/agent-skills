@@ -27,6 +27,13 @@
       "description": "A one-minute, read-only overview of a project from git, GitHub and its own docs",
       "category": "productivity",
       "license": "MIT"
+    },
+    {
+      "name": "scope-audit",
+      "source": "./skills/scope-audit",
+      "description": "A read-only second opinion on whether a project's work still fits its goal, with a shorter route",
+      "category": "productivity",
+      "license": "MIT"
     }
   ]
 }
