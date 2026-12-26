@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binary search, step by step</title>
+<!--
+  Template of the skill `step-through` (MIT, https://github.com/IsaakVervenne/agent-skills). Two parts:
+  1. ENGINE (the CSS, the helpers and the script at the end, marked): buttons, keys, timeline, phases, #s=N, theme. Leave
+     it alone, except for the words in LABELS.
+  2. CONTENT (marked): CONFIG, LABELS, build(), renderMain(), renderSide(), onChoice(). Replace this per topic.
+  The example here (binary search) shows an array and a choice button that rebuilds the steps.
+-->
+<style>
+  /* ===== ENGINE: theme and layout ===== */
+  :root {
+    color-scheme: light dark;
+    --fg: var(--foreground, #1d1d1b);
+    --mut: var(--muted-foreground, #6b6b66);
+    --ln: var(--border, #d9d9d4); --bg: var(--background, #faf9f7);
+    --pn: var(--card, #ffffff);
+    --codebg: var(--code-background, #f4f4f1);
+    --a1: #2563eb; --a2: #ea580c; --sel: #7c3aed;     /* actor 1, actor 2, current step */
+    --good: #15803d; --bad: #dc2626; --neutral: #8a8a84; --onsel: #ffffff;   /* --onsel: text on a --sel fill */
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fg: var(--foreground, #ececea); --mut: var(--muted-foreground, #a3a39c);
+      --ln: var(--border, #3b3b38); --bg: var(--background, #191918); --pn: var(--card, #242423); --codebg: var(--code-background, #2a2a28);
+      --a1: #60a5fa; --a2: #fb923c; --sel: #a78bfa; --good: #4ade80; --bad: #f87171; --onsel: #1d1d1b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--font-sans, system-ui, -apple-system, "Segoe UI", sans-serif); }
+  main { max-width: 1180px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: var(--mut); margin: 0 0 12px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+  button { font: inherit; padding: 5px 11px; border: 1px solid var(--ln); border-radius: 6px;
+           background: var(--pn); color: var(--fg); cursor: pointer; }
+  button:hover { border-color: var(--sel); }
+  button.primary { background: var(--sel); color: var(--onsel); border-color: var(--sel); }
+  .counter { color: var(--mut); margin-left: auto; font-variant-numeric: tabular-nums; }
+  .timeline { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .timeline button { font-size: 13px; padding: 3px 9px; }
+  .timeline button.on { border-color: var(--sel); box-shadow: inset 0 -3px 0 var(--sel); }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  .card { background: var(--pn); border: 1px solid var(--ln); border-radius: var(--radius, 8px); padding: 16px; }
+  svg { width: 100%; height: auto; display: block; }
+  /* On a phone the drawing scrolls inside its card. Scaled to fit, its text would be too small to read. */
+  #main { overflow-x: auto; }
+  #main svg { min-width: 640px; }
+  #side svg { max-width: 400px; }
+  .steptitle { font-weight: 600; font-size: 16px; margin: 10px 0 4px; }
+  .explain { font-size: 15.5px; min-height: 120px; }
+  .explain p { margin: 0 0 8px; }
+  code, .mono { font-family: var(--font-mono, ui-monospace, Consolas, monospace); font-size: 0.92em; }
+  h2 { font-size: 13px; font-weight: 600; color: var(--mut); margin: 14px 0 6px; }
+  h2:first-child { margin-top: 0; }
+  .phases { display: grid; grid-template-columns: repeat(var(--nph, 4), 1fr); gap: 5px; margin-bottom: 6px; }
+  .phase { text-align: center; font-size: 12.5px; padding: 5px 2px; border-radius: 6px; border: 1px solid var(--ln); color: var(--mut); }
+  .phase.on { border-color: var(--sel); color: var(--fg); font-weight: 600; background: color-mix(in srgb, var(--sel) 16%, transparent); }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 4px 6px; text-align: right; border-bottom: 1px solid var(--ln); }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--mut); font-weight: 500; font-size: 12.5px; }
+  tr.on td, td.on { background: color-mix(in srgb, var(--sel) 16%, transparent); font-weight: 600; }
+  .formula { font-family: var(--font-mono, ui-monospace, Consolas, monospace); font-size: 12.5px; background: var(--codebg);
+             border-radius: 6px; padding: 8px 10px; margin-top: 8px; white-space: pre-wrap; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12.5px; color: var(--mut); margin-top: 6px; }
+  .sw { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .chooser { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 8px; }
+  .chooser button.on { background: var(--sel); color: var(--onsel); border-color: var(--sel); }
+  .foot { color: var(--mut); font-size: 13px; margin-top: 12px; }
+  .good { color: var(--good); font-weight: 600; } .bad { color: var(--bad); font-weight: 600; }
+  .c1 { color: var(--a1); font-weight: 600; } .c2 { color: var(--a2); font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="h1"></h1>
+  <p class="sub" id="subtitle"></p>
+  <div class="controls">
+    <button id="first"></button>
+    <button id="prev"></button>
+    <button id="next" class="primary" ></button>
+    <button id="last"></button>
+    <span class="counter" id="counter"></span>
+  </div>
+  <div class="timeline" id="timeline"></div>
+  <div class="grid">
+    <div class="card">
+      <div id="main"></div>
+      <div class="legend" id="legend"></div>
+      <div class="steptitle" id="title"></div>
+      <div class="explain" id="explain"></div>
+    </div>
+    <div class="card">
+      <div id="phasebox"></div>
+      <div id="side"></div>
+    </div>
+  </div>
+  <p class="foot" id="foot"></p>
+</main>
+
+<script>
+/* ===== ENGINE: helpers ===== */
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs = {}, text) => {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text !== undefined) e.textContent = text;
+  return e;
+};
+const minus = x => String(x).replace(/-/g, '−');              // a real minus sign
+const fx = (x, d = 3) => x === Infinity ? '∞' : x === -Infinity ? '−∞' : minus(x.toFixed(d));
+const sgn = x => x > 0 ? '+' + x : minus(x);
+const tint = (color, pct = 24) => `color-mix(in srgb, ${color} ${pct}%, var(--pn))`;  // a fill that works in light and dark
+
+/* ===== CONTENT: replace everything up to the next ENGINE mark ===== */
+const CONFIG = {
+  title: 'Binary search, step by step',
+  sub: 'Find a value in a sorted array of 12 numbers. Each round halves the range that is left.',
+  phases: null,                       // e.g. ['Selection', 'Expansion', 'Simulation']; null = no phase bar
+  legend: [['var(--sel)', 'mid: the element compared now'], [tint('var(--neutral)', 30), 'ruled out']],
+  foot: 'Arrow keys, space, Home and End work too. Add #s=5 to the address to open step 5.',
+};
+// The words of the controls, in the language of the page. Set <html lang> to match.
+const LABELS = { first: 'First step', prev: 'Previous', next: 'Next', last: 'Last step', step: 'step' };
+
+const ARR = [2, 5, 8, 12, 16, 23, 38, 42, 56, 72, 81, 95];
+let target = 72;                      // a choice that rebuilds the steps (see .chooser in build)
+
+function build() {
+  const S = [];
+  const chooser = `<div class="chooser">${[72, 5, 40].map(t =>
+    `<button data-choice="${t}" class="${t === target ? 'on' : ''}">find ${t}</button>`).join('')}</div>`;
+  S.push({ group: 'Start', title: 'Start: the whole range',
+    lo: 0, hi: ARR.length - 1, mid: null, log: [],
+    text: `<p>We look for <b>${target}</b>. The array is sorted, which binary search needs.</p>
+      <p>lo = 0 and hi = ${ARR.length - 1}: the range is still the whole array. Pick another value below to see what happens
+      when it sits on the left or is missing.</p>${chooser}` });
+  let lo = 0, hi = ARR.length - 1, round = 0;
+  const log = [];
+  while (lo <= hi) {
+    round++;
+    const mid = Math.floor((lo + hi) / 2), v = ARR[mid];
+    const cmp = v === target ? 'found' : v < target ? 'too small' : 'too large';
+    log.push({ round, lo, hi, mid, v, cmp });
+    const g = `Round ${round}`;
+    S.push({ group: g, title: `Round ${round}: compare with the middle`, lo, hi, mid, log: [...log],
+      text: `<p>mid = ⌊(lo + hi) / 2⌋ = ⌊(${lo} + ${hi}) / 2⌋ = <b>${mid}</b>. The value there is ${v}.</p>
+        <p>${v} ${v === target ? '=' : v < target ? '&lt;' : '&gt;'} ${target}: <b>${cmp}</b>.</p>` });
+    if (v === target) {
+      S.push({ group: 'End', title: 'Found', lo, hi, mid, found: mid, log: [...log],
+        text: `<p>${target} is at index <b>${mid}</b>, after ${round} ${round === 1 ? 'comparison' : 'comparisons'}.</p>
+          <p>A linear search needs ${mid + 1}. Binary search needs at most ⌈log₂(n + 1)⌉ = ${Math.ceil(Math.log2(ARR.length + 1))}.</p>` });
+      return S;
+    }
+    if (v < target) lo = mid + 1; else hi = mid - 1;
+    S.push({ group: g, title: `Round ${round}: drop one half`, lo, hi, mid: null, log: [...log],
+      text: `<p>${v} is ${cmp}, and the array is sorted. So everything ${v < target ? 'to the left of' : 'to the right of'} index ${mid}
+        is ${cmp} as well. ${v < target ? `lo = mid + 1 = ${lo}` : `hi = mid − 1 = ${hi}`}.</p>
+        <p>Candidates left: ${Math.max(0, hi - lo + 1)}.</p>` });
+  }
+  S.push({ group: 'End', title: 'Not found', lo, hi, mid: null, log: [...log],
+    text: `<p>lo = ${lo} &gt; hi = ${hi}: the range is empty. ${target} is not in the array.</p>
+      <p>It belongs at index ${lo}: inserting it there keeps the array sorted.</p>` });
+  return S;
+}
+
+function renderMain(s, box) {
+  const W = 760, H = 170, bw = 54, gap = 7, x0 = (W - ARR.length * (bw + gap) + gap) / 2, y = 60;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'array' });
+  ARR.forEach((v, i) => {
+    const x = x0 + i * (bw + gap), inRange = i >= s.lo && i <= s.hi, isMid = i === s.mid;
+    const g = el('g', i === (s.mid ?? s.lo) ? { 'data-focus': '' } : {});
+    g.append(el('title', {}, `index ${i}: ${v}`));
+    g.append(el('rect', { x, y, width: bw, height: 50, rx: 8,
+      fill: isMid ? tint('var(--sel)', 35) : inRange ? tint('var(--a1)', 18) : tint('var(--neutral)', 30),
+      stroke: isMid ? 'var(--sel)' : inRange ? 'var(--a1)' : 'var(--ln)', 'stroke-width': isMid ? 3 : 1.4,
+      opacity: inRange ? 1 : 0.55 }));
+    g.append(el('text', { x: x + bw / 2, y: y + 31, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': isMid ? 700 : 400,
+      fill: 'var(--fg)' }, v));
+    g.append(el('text', { x: x + bw / 2, y: y + 70, 'text-anchor': 'middle', 'font-size': 15, fill: 'var(--mut)' }, i));
+    svg.append(g);
+  });
+  const ptr = (i, label, col, dy) => {
+    if (i < 0 || i >= ARR.length) return;
+    const x = x0 + i * (bw + gap) + bw / 2;
+    svg.append(el('text', { x, y: y - 14 - dy, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: col }, label));
+    if (!dy) svg.append(el('path', { d: `M ${x} ${y - 10} L ${x} ${y - 3}`, stroke: col, 'stroke-width': 2 }));
+  };
+  if (s.lo <= s.hi) { ptr(s.lo, 'lo', 'var(--a1)', 0); ptr(s.hi, 'hi', 'var(--a2)', s.lo === s.hi ? 18 : 0); }
+  if (s.mid !== null) svg.append(el('text', { x: x0 + s.mid * (bw + gap) + bw / 2, y: y + 92, 'text-anchor': 'middle',
+    'font-size': 15, 'font-weight': 700, fill: 'var(--sel)' }, 'mid'));
+  box.append(svg);
+}
+
+function renderSide(s) {
+  const rows = s.log.map(r => `<tr class="${r.mid === s.mid ? 'on' : ''}"><td>${r.round}</td><td>${r.lo}</td><td>${r.hi}</td>
+    <td>${r.mid}</td><td>${r.v}</td><td>${r.cmp}</td></tr>`).join('');
+  return `<h2>Comparisons (target = ${target})</h2>
+    ${rows ? `<table><tr><th>round</th><th>lo</th><th>hi</th><th>mid</th><th>a[mid]</th><th>result</th></tr>${rows}</table>`
+           : '<p class="foot">No comparison yet.</p>'}
+    <div class="formula">range: ${s.lo <= s.hi ? `[${s.lo}, ${s.hi}], ${s.hi - s.lo + 1} left` : 'empty'}</div>`;
+}
+
+function onChoice(value) { target = +value; }   // called by a button with data-choice
+/* ===== ENGINE: navigation (leave alone) ===== */
+let steps = build();
+let idx = /*START*/0;
+
+function render() {
+  const s = steps[idx];
+  const main = document.getElementById('main');
+  main.innerHTML = '';
+  renderMain(s, main);
+  // On a phone the drawing is wider than its card: bring the element marked data-focus into view.
+  const focus = main.querySelector('[data-focus]')?.getBoundingClientRect(), view = main.getBoundingClientRect();
+  if (focus) main.scrollLeft += focus.left + focus.width / 2 - view.left - view.width / 2;
+  document.getElementById('title').textContent = s.title;
+  document.getElementById('explain').innerHTML = s.text;
+  const pb = document.getElementById('phasebox');
+  pb.innerHTML = CONFIG.phases ? `<div class="phases" style="--nph:${CONFIG.phases.length}">${CONFIG.phases.map(p =>
+    `<div class="phase ${(s.phase || []).includes(p) ? 'on' : ''}">${p}</div>`).join('')}</div>` : '';
+  document.getElementById('side').innerHTML = renderSide(s);
+  document.getElementById('counter').textContent = `${LABELS.step} ${idx + 1} / ${steps.length}`;
+  const groups = [...new Set(steps.map(x => x.group))];
+  document.getElementById('timeline').innerHTML = groups.map(g =>
+    `<button data-g="${g}" class="${g === s.group ? 'on' : ''}">${g}</button>`).join('');
+  document.querySelectorAll('#timeline button').forEach(b =>
+    b.onclick = () => go(steps.findIndex(x => x.group === b.dataset.g)));
+  document.querySelectorAll('[data-choice]').forEach(b =>
+    b.onclick = () => { onChoice(b.dataset.choice); steps = build(); go(Math.min(idx, steps.length - 1)); });
+  try { history.replaceState(null, '', '#s=' + (idx + 1)); } catch (e) { /* srcdoc/sandbox: no url to update */ }
+}
+const go = i => { idx = Math.max(0, Math.min(steps.length - 1, i)); render(); };
+document.getElementById('h1').textContent = CONFIG.title;
+document.getElementById('subtitle').innerHTML = CONFIG.sub;
+document.getElementById('foot').innerHTML = CONFIG.foot;
+document.getElementById('legend').innerHTML = (CONFIG.legend || []).map(([c, t]) =>
+  `<span><span class="sw" style="background:${c}"></span>${t}</span>`).join('');
+for (const [id, sign] of [['first', '|◀'], ['prev', '◀ '], ['next', ' ▶'], ['last', '▶|']]) {
+  const b = document.getElementById(id), word = LABELS[id];
+  b.textContent = id === 'prev' ? sign + word : id === 'next' ? word + sign : sign;
+  b.title = word;
+  b.setAttribute('aria-label', word);
+}
+document.getElementById('first').onclick = () => go(0);
+document.getElementById('prev').onclick = () => go(idx - 1);
+document.getElementById('next').onclick = () => go(idx + 1);
+document.getElementById('last').onclick = () => go(steps.length - 1);
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input, textarea, select')) return;
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(idx + 1); }
+  else if (e.key === 'ArrowLeft') go(idx - 1);
+  else if (e.key === 'Home') go(0);
+  else if (e.key === 'End') go(steps.length - 1);
+});
+const m = location.hash.match(/s=(\d+)/);
+if (m) idx = +m[1] - 1;
+go(idx);
+</script>
+</body>
+</html>

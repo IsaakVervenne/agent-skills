@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dijkstra's shortest path, step by step</title>
+<!-- Made with the skill `step-through` (MIT, https://github.com/IsaakVervenne/agent-skills). The graph is invented. -->
+<style>
+  /* ===== ENGINE: theme and layout ===== */
+  :root {
+    color-scheme: light dark;
+    --fg: var(--foreground, #1d1d1b);
+    --mut: var(--muted-foreground, #6b6b66);
+    --ln: var(--border, #d9d9d4); --bg: var(--background, #faf9f7);
+    --pn: var(--card, #ffffff);
+    --codebg: var(--code-background, #f4f4f1);
+    --a1: #2563eb; --a2: #ea580c; --sel: #7c3aed;     /* actor 1, actor 2, current step */
+    --good: #15803d; --bad: #dc2626; --neutral: #8a8a84; --onsel: #ffffff;   /* --onsel: text on a --sel fill */
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fg: var(--foreground, #ececea); --mut: var(--muted-foreground, #a3a39c);
+      --ln: var(--border, #3b3b38); --bg: var(--background, #191918); --pn: var(--card, #242423); --codebg: var(--code-background, #2a2a28);
+      --a1: #60a5fa; --a2: #fb923c; --sel: #a78bfa; --good: #4ade80; --bad: #f87171; --onsel: #1d1d1b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--font-sans, system-ui, -apple-system, "Segoe UI", sans-serif); }
+  main { max-width: 1180px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: var(--mut); margin: 0 0 12px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+  button { font: inherit; padding: 5px 11px; border: 1px solid var(--ln); border-radius: 6px;
+           background: var(--pn); color: var(--fg); cursor: pointer; }
+  button:hover { border-color: var(--sel); }
+  button.primary { background: var(--sel); color: var(--onsel); border-color: var(--sel); }
+  .counter { color: var(--mut); margin-left: auto; font-variant-numeric: tabular-nums; }
+  .timeline { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .timeline button { font-size: 13px; padding: 3px 9px; }
+  .timeline button.on { border-color: var(--sel); box-shadow: inset 0 -3px 0 var(--sel); }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  .card { background: var(--pn); border: 1px solid var(--ln); border-radius: var(--radius, 8px); padding: 16px; }
+  svg { width: 100%; height: auto; display: block; }
+  /* On a phone the drawing scrolls inside its card. Scaled to fit, its text would be too small to read. */
+  #main { overflow-x: auto; }
+  #main svg { min-width: 640px; }
+  #side svg { max-width: 400px; }
+  .steptitle { font-weight: 600; font-size: 16px; margin: 10px 0 4px; }
+  .explain { font-size: 15.5px; min-height: 120px; }
+  .explain p { margin: 0 0 8px; }
+  code, .mono { font-family: var(--font-mono, ui-monospace, Consolas, monospace); font-size: 0.92em; }
+  h2 { font-size: 13px; font-weight: 600; color: var(--mut); margin: 14px 0 6px; }
+  h2:first-child { margin-top: 0; }
+  .phases { display: grid; grid-template-columns: repeat(var(--nph, 4), 1fr); gap: 5px; margin-bottom: 6px; }
+  .phase { text-align: center; font-size: 12.5px; padding: 5px 2px; border-radius: 6px; border: 1px solid var(--ln); color: var(--mut); }
+  .phase.on { border-color: var(--sel); color: var(--fg); font-weight: 600; background: color-mix(in srgb, var(--sel) 16%, transparent); }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 4px 6px; text-align: right; border-bottom: 1px solid var(--ln); }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--mut); font-weight: 500; font-size: 12.5px; }
+  tr.on td, td.on { background: color-mix(in srgb, var(--sel) 16%, transparent); font-weight: 600; }
+  .formula { font-family: var(--font-mono, ui-monospace, Consolas, monospace); font-size: 12.5px; background: var(--codebg);
+             border-radius: 6px; padding: 8px 10px; margin-top: 8px; white-space: pre-wrap; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12.5px; color: var(--mut); margin-top: 6px; }
+  .sw { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .chooser { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 8px; }
+  .chooser button.on { background: var(--sel); color: var(--onsel); border-color: var(--sel); }
+  .foot { color: var(--mut); font-size: 13px; margin-top: 12px; }
+  .good { color: var(--good); font-weight: 600; } .bad { color: var(--bad); font-weight: 600; }
+  .c1 { color: var(--a1); font-weight: 600; } .c2 { color: var(--a2); font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="h1"></h1>
+  <p class="sub" id="subtitle"></p>
+  <div class="controls">
+    <button id="first"></button>
+    <button id="prev"></button>
+    <button id="next" class="primary" ></button>
+    <button id="last"></button>
+    <span class="counter" id="counter"></span>
+  </div>
+  <div class="timeline" id="timeline"></div>
+  <div class="grid">
+    <div class="card">
+      <div id="main"></div>
+      <div class="legend" id="legend"></div>
+      <div class="steptitle" id="title"></div>
+      <div class="explain" id="explain"></div>
+    </div>
+    <div class="card">
+      <div id="phasebox"></div>
+      <div id="side"></div>
+    </div>
+  </div>
+  <p class="foot" id="foot"></p>
+</main>
+
+<script>
+/* ===== ENGINE: helpers ===== */
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs = {}, text) => {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text !== undefined) e.textContent = text;
+  return e;
+};
+const minus = x => String(x).replace(/-/g, '−');              // a real minus sign
+const fx = (x, d = 3) => x === Infinity ? '∞' : x === -Infinity ? '−∞' : minus(x.toFixed(d));
+const sgn = x => x > 0 ? '+' + x : minus(x);
+const tint = (color, pct = 24) => `color-mix(in srgb, ${color} ${pct}%, var(--pn))`;  // a fill that works in light and dark
+
+/* ===== CONTENT ===== */
+const CONFIG = {
+  title: "Dijkstra's shortest path, step by step",
+  sub: 'The shortest routes from A to every other village. The numbers on the roads are kilometres.',
+  phases: ['Pick', 'Relax'],
+  legend: [['var(--sel)', 'this step'], [tint('var(--good)', 40), 'settled, will not change'], [tint('var(--a1)', 40), 'reached, may still improve'],
+    [tint('var(--neutral)', 30), 'not reached yet']],
+  foot: 'Arrow keys, space, Home and End work too. Add #s=5 to the address to open step 5.',
+};
+const LABELS = { first: 'First step', prev: 'Previous', next: 'Next', last: 'Last step', step: 'step' };
+
+const POS = { A: [80, 190], B: [300, 80], C: [300, 300], D: [540, 80], E: [540, 300], F: [780, 190] };
+const NAMES = Object.keys(POS);
+let ce = 10;                          // length of the road C–E, a choice that rebuilds the steps
+const roads = () => [['A', 'B', 4], ['A', 'C', 2], ['B', 'C', 1], ['B', 'D', 5], ['C', 'D', 8], ['C', 'E', ce], ['D', 'E', 2],
+  ['D', 'F', 6], ['E', 'F', 3]];
+
+function build() {
+  const S = [], R = roads();
+  const dist = Object.fromEntries(NAMES.map(n => [n, Infinity])), prev = {}, settled = [];
+  const push = o => S.push(structuredClone({ dist, prev, settled, ...o }));
+  const chooser = `<div class="chooser">${[10, 4].map(k =>
+    `<button data-choice="${k}" class="${k === ce ? 'on' : ''}">road C–E is ${k} km</button>`).join('')}</div>`;
+  const reached = () => NAMES.filter(n => !settled.includes(n) && dist[n] < Infinity);
+  const route = n => prev[n] ? `${route(prev[n])}, ${n}` : n;
+
+  dist.A = 0;
+  push({ group: 'Start', title: 'Start: only A is reached', node: 'A',
+    text: `<p>Every village gets a distance from A: the shortest route found <b>so far</b>. A is 0. The rest is ∞, because no route is
+      known yet.</p><p>The algorithm repeats two actions. <b>Pick</b> the nearest village that is not settled. Then <b>relax</b> its
+      roads: check whether going through it makes a neighbour closer.</p>${chooser}` });
+
+  for (let round = 1; settled.length < NAMES.length; round++) {
+    const open = reached().sort((x, y) => dist[x] - dist[y]);
+    const u = open[0], group = `Round ${round}`;
+    settled.push(u);
+    push({ group, title: `Round ${round}: pick ${u}`, phase: ['Pick'], node: u,
+      text: `<p>${open.length > 1 ? `Reached and not settled: ${open.map(n => `${n} (${dist[n]})`).join(', ')}. The smallest is <b>${u}</b>.`
+        : `Only <b>${u}</b> is reached and not settled.`} Its distance ${dist[u]} is now final.</p>
+        <p>${round === 1 ? 'No other route can beat 0.' : `Any other route to ${u} would first pass a village that is at least ${dist[u]} km
+        away, and roads are never negative.`}</p>` });
+    const next = R.filter(([x, y]) => x === u || y === u).map(([x, y, w]) => [x === u ? y : x, w]).filter(([v]) => !settled.includes(v));
+    if (!next.length && settled.length < NAMES.length) push({ group, title: `Round ${round}: nothing to relax`, phase: ['Relax'], node: u,
+      text: `<p>All neighbours of ${u} are settled.</p>` });
+    for (const [v, w] of next) {
+      const old = dist[v], now = dist[u] + w, better = now < old, from = prev[v];
+      if (better) { dist[v] = now; prev[v] = u; }
+      const why = old === Infinity ? `${v} had no route yet, so ${now} is its first distance.`
+        : better ? `That beats ${old} (through ${from}). <b>The first route found was not the shortest one</b>: this is why ${v} was not settled before.`
+        : now === old ? `That equals ${old} (through ${from}). A tie changes nothing.`
+        : `That is longer than ${old} (through ${from}), so nothing changes.`;
+      push({ group, title: `Round ${round}: from ${u} to ${v}`, phase: ['Relax'], node: v, road: [u, v], changed: better ? v : null,
+        calc: `dist[${u}] + road = ${dist[u]} + ${w} = ${now}\n${now} < ${fx(old, 0)}  →  ${better ? `yes, dist[${v}] = ${now}` : 'no'}`,
+        text: `<p>Through ${u}, village ${v} is at ${dist[u]} + ${w} = <b>${now}</b> km.</p><p>${why}</p>` });
+    }
+  }
+  push({ group: 'End', title: 'Done: read the routes backwards', final: true,
+    text: `<p>Every village is settled. The column <i>from</i> gives the route: start at F and follow it back to A.</p>
+      <p>Shortest route to F: <b>${route('F')}</b>, ${dist.F} km. The thick roads are the shortest routes to all villages.</p>
+      <p>Check: ${NAMES.filter(n => prev[n]).map(n => `${n} = ${dist[prev[n]]} + ${dist[n] - dist[prev[n]]}`).join(', ')}.</p>${chooser}` });
+  return S;
+}
+
+function renderMain(s, box) {
+  const svg = el('svg', { viewBox: '0 0 860 380', role: 'img', 'aria-label': 'Map of six villages and nine roads' });
+  for (const [a, b, w] of roads()) {
+    const [x1, y1] = POS[a], [x2, y2] = POS[b];
+    const on = s.road && s.road.includes(a) && s.road.includes(b);
+    const tree = s.prev[a] === b || s.prev[b] === a;
+    svg.append(el('line', { x1, y1, x2, y2, stroke: on ? 'var(--sel)' : tree ? 'var(--good)' : 'var(--ln)', 'stroke-width': on ? 6 : tree ? 5 : 2.5 }));
+    const t = a === 'C' && b === 'D' ? 0.3 : 0.5, x = x1 + (x2 - x1) * t, y = y1 + (y2 - y1) * t;
+    svg.append(el('rect', { x: x - 17, y: y - 13, width: 34, height: 26, rx: 6, fill: 'var(--pn)', stroke: on ? 'var(--sel)' : 'var(--ln)' }));
+    svg.append(el('text', { x, y: y + 5.5, 'text-anchor': 'middle', 'font-size': 17, fill: 'var(--fg)' }, w));
+  }
+  for (const n of NAMES) {
+    const [cx, cy] = POS[n], done = s.settled.includes(n), d = s.dist[n];
+    const color = done ? 'var(--good)' : d < Infinity ? 'var(--a1)' : 'var(--neutral)';
+    svg.append(el('circle', { cx, cy, r: 30, fill: tint(color, done ? 40 : 30), stroke: n === s.node ? 'var(--sel)' : color, 'stroke-width': n === s.node ? 5 : 2,
+      ...(n === s.node ? { 'data-focus': '' } : {}) }));
+    svg.append(el('text', { x: cx, y: cy + 7, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 700, fill: 'var(--fg)' }, n));
+    svg.append(el('text', { x: cx, y: cy < 150 ? cy - 42 : cy + 58, 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 700,
+      fill: n === s.changed ? 'var(--sel)' : 'var(--fg)' }, d === Infinity ? '∞' : `${d} km`));
+  }
+  box.append(svg);
+}
+
+function renderSide(s) {
+  const rows = NAMES.map(n => `<tr class="${n === s.node ? 'on' : ''}"><td>${n}</td><td>${fx(s.dist[n], 0)}</td><td>${s.prev[n] ?? ''}</td>
+    <td>${s.settled.includes(n) ? 'yes' : ''}</td></tr>`).join('');
+  return `<h2>Distances from A</h2><table><tr><th>village</th><th>km</th><th>from</th><th>settled</th></tr>${rows}</table>
+    ${s.calc ? `<div class="formula">${s.calc.replace('<', '&lt;')}</div>` : ''}`;
+}
+
+function onChoice(value) { ce = +value; }
+/* ===== ENGINE: navigation (leave alone) ===== */
+let steps = build();
+let idx = /*START*/0;
+
+function render() {
+  const s = steps[idx];
+  const main = document.getElementById('main');
+  main.innerHTML = '';
+  renderMain(s, main);
+  // On a phone the drawing is wider than its card: bring the element marked data-focus into view.
+  const focus = main.querySelector('[data-focus]')?.getBoundingClientRect(), view = main.getBoundingClientRect();
+  if (focus) main.scrollLeft += focus.left + focus.width / 2 - view.left - view.width / 2;
+  document.getElementById('title').textContent = s.title;
+  document.getElementById('explain').innerHTML = s.text;
+  const pb = document.getElementById('phasebox');
+  pb.innerHTML = CONFIG.phases ? `<div class="phases" style="--nph:${CONFIG.phases.length}">${CONFIG.phases.map(p =>
+    `<div class="phase ${(s.phase || []).includes(p) ? 'on' : ''}">${p}</div>`).join('')}</div>` : '';
+  document.getElementById('side').innerHTML = renderSide(s);
+  document.getElementById('counter').textContent = `${LABELS.step} ${idx + 1} / ${steps.length}`;
+  const groups = [...new Set(steps.map(x => x.group))];
+  document.getElementById('timeline').innerHTML = groups.map(g =>
+    `<button data-g="${g}" class="${g === s.group ? 'on' : ''}">${g}</button>`).join('');
+  document.querySelectorAll('#timeline button').forEach(b =>
+    b.onclick = () => go(steps.findIndex(x => x.group === b.dataset.g)));
+  document.querySelectorAll('[data-choice]').forEach(b =>
+    b.onclick = () => { onChoice(b.dataset.choice); steps = build(); go(Math.min(idx, steps.length - 1)); });
+  try { history.replaceState(null, '', '#s=' + (idx + 1)); } catch (e) { /* srcdoc/sandbox: no url to update */ }
+}
+const go = i => { idx = Math.max(0, Math.min(steps.length - 1, i)); render(); };
+document.getElementById('h1').textContent = CONFIG.title;
+document.getElementById('subtitle').innerHTML = CONFIG.sub;
+document.getElementById('foot').innerHTML = CONFIG.foot;
+document.getElementById('legend').innerHTML = (CONFIG.legend || []).map(([c, t]) =>
+  `<span><span class="sw" style="background:${c}"></span>${t}</span>`).join('');
+for (const [id, sign] of [['first', '|◀'], ['prev', '◀ '], ['next', ' ▶'], ['last', '▶|']]) {
+  const b = document.getElementById(id), word = LABELS[id];
+  b.textContent = id === 'prev' ? sign + word : id === 'next' ? word + sign : sign;
+  b.title = word;
+  b.setAttribute('aria-label', word);
+}
+document.getElementById('first').onclick = () => go(0);
+document.getElementById('prev').onclick = () => go(idx - 1);
+document.getElementById('next').onclick = () => go(idx + 1);
+document.getElementById('last').onclick = () => go(steps.length - 1);
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input, textarea, select')) return;
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(idx + 1); }
+  else if (e.key === 'ArrowLeft') go(idx - 1);
+  else if (e.key === 'Home') go(0);
+  else if (e.key === 'End') go(steps.length - 1);
+});
+const m = location.hash.match(/s=(\d+)/);
+if (m) idx = +m[1] - 1;
+go(idx);
+</script>
+</body>
+</html>

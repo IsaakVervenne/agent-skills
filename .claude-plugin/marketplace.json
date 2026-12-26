@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "isaakvervenne",
+  "description": "Agent skills by Isaak Vervenne: visual checks, step-by-step explanations and project reviews",
+  "owner": {
+    "name": "Isaak Vervenne",
+    "url": "https://github.com/IsaakVervenne"
+  },
+  "plugins": [
+    {
+      "name": "shots",
+      "source": "./skills/shots",
+      "description": "Screenshots, layout checks and contact sheets of web pages, SVGs, animations, documents and diagrams",
+      "category": "development",
+      "license": "MIT"
+    },
+    {
+      "name": "step-through",
+      "source": "./skills/step-through",
+      "description": "Interactive step-by-step pages for a worked example, algorithm, calculation or process",
+      "category": "learning",
+      "license": "MIT"
+    }
+  ]
+}

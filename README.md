@@ -1,0 +1,113 @@
+# Agent skills
+
+Skills for [Claude Code](https://code.claude.com/docs/en/skills) and other coding agents that read the
+[Agent Skills](https://agentskills.io) format. A skill is a folder with instructions, and sometimes a tool, that the
+agent loads when a task calls for it. Each folder in [`skills/`](skills) works on its own, so install only what you want.
+
+| Skill | What you get |
+|---|---|
+| [`shots`](#shots) | Your agent checks its own visual work: a fixed set of screenshots, layout checks and a short report |
+| [`step-through`](#step-through) | An HTML page that walks through a worked example with the arrow keys |
+
+## Install
+
+In Claude Code, one command per skill:
+
+```
+/plugin install shots --marketplace IsaakVervenne/agent-skills
+/plugin install step-through --marketplace IsaakVervenne/agent-skills
+```
+
+On a version before 2.1.275, add the marketplace first with `/plugin marketplace add IsaakVervenne/agent-skills`, then
+run `/plugin install shots@isaakvervenne`. Outside a session, put `claude` in front instead of the slash:
+`claude plugin marketplace add ...` and `claude plugin install ...`.
+
+`shots` also needs Node 22 or later and one download of a headless browser. The agent runs that setup the first time and
+tells you so. The other skill needs nothing.
+
+**By hand, or for another agent:** copy one folder from `skills/` into the folder where your agent looks for skills.
+
+| Agent | For you | For one project |
+|---|---|---|
+| Claude Code | `~/.claude/skills/` | `.claude/skills/` |
+| Codex ([docs](https://learn.chatgpt.com/docs/build-skills)) | `~/.agents/skills/` | `.agents/skills/` |
+| Gemini CLI ([docs](https://geminicli.com/docs/cli/skills/)) | `~/.gemini/skills/` or `~/.agents/skills/` | `.gemini/skills/` or `.agents/skills/` |
+
+I use these skills in Claude Code. The Codex and Gemini CLI rows come from their documentation, and I have not tried this
+repository there.
+
+## shots
+
+A screenshot shows an agent one state of one page. It does not show that the phone layout scrolls sideways, or that a
+menu cuts off its text in the dark theme. `shots` takes the same pages at the same sizes and themes every time, measures
+those things, and writes a report of a few lines.
+
+Ask, for example: *"Use shots to check the booking page on phone and desktop."*
+
+The example in [`examples/shots`](examples/shots) is an invented harbour website with four planted mistakes. One command
+makes 12 screenshots and this report (shortened to one line per mistake, and to the first shot of each):
+
+```
+# shots r1: 12 shots, 7 failures, 0 warnings
+
+- error min-font p.muted.note 10px: text at 10px, below the 12px minimum [light-1280x800-board, ...]
+- error axe:color-contrast p 3.45:1: contrast 3.45:1 (#5d717b on #0f1a20), needs 4.5:1 [dark-1280x800-board, ...]
+- error control-truncated select +153px: select shows "North 12, up to 24 m, shore power", 153px wider than its room [light-1280x800-booking, ...]
+- error hscroll (page) +246px: page scrolls sideways: 636px wide in a 390px viewport; first element past the edge: #berths [light-390x844-board, ...]
+```
+
+It also makes contact sheets, so the agent can look at many screenshots in one image. This is one of them:
+
+![Two phone screenshots side by side in the dark theme, labelled A1 board and B1 booking. The table on the board runs off the screen and the berth menu cuts off its text.](docs/images/shots-sheet.png)
+
+After a fix, `shots run --baseline r1` reports only what changed. The tool also takes frames of HTML animations, SVG files,
+office documents and draw.io diagrams. The last two need LibreOffice or draw.io on your machine.
+[Settings, checks and development](skills/shots/README.md).
+
+**When something else fits better.** [Playwright MCP](https://github.com/microsoft/playwright-mcp) and
+[playwright-cli](https://github.com/microsoft/playwright-cli) let an agent click through a page, which `shots` does only
+in a scripted way. [Playwright Test](https://playwright.dev/docs/test-snapshots) compares screenshots with a committed
+baseline, with a fixed clock, masks and several browsers. Use it for regression tests in CI.
+[shot-scraper](https://shot-scraper.datasette.io) is simpler for pictures in documentation. `shots` is built on Playwright
+and adds the layout checks, the contact sheets and the short report. I found none of those three in the documentation of
+these tools.
+
+**Limits.** Chromium only. A clean report means that the checks passed, and somebody still has to look. Fonts differ per
+system, so compare runs from the same machine.
+
+## step-through
+
+An explanation of an algorithm is easier to follow when you control the pace. This skill makes one HTML file in which each
+step has a drawing, the numbers filled in and a short text. You move with the arrow keys. The file opens from disk and
+needs no internet.
+
+Ask, for example: *"Make a step-through of Dijkstra's algorithm on a small map."*
+
+![Step 10 of 17 of a page about Dijkstra's shortest path: a map of six villages, a table with distances, and the text "The first route found was not the shortest one".](docs/images/step-through.png)
+
+[`examples/step-through/dijkstra_steps.html`](examples/step-through/dijkstra_steps.html) is this page, and [`SKILL.md`](skills/step-through/SKILL.md) holds the instructions behind it. Download it and open
+it in a browser. At the first and last step, a button changes the length of one road, and every step is computed again.
+
+The skill tells the agent to compute each number separately first, and to let the page compute what it shows. That
+prevents a common mistake in generated explanations: a number that does not follow from the step before.
+
+**When something else fits better.** For how a codebase fits together, see
+[walkthrough](https://github.com/alexanderop/walkthrough), which makes clickable diagrams. For lecture slides with
+animations, see [Make Slides](https://weihaoqu.github.io/learnAIDoc/wiki/make-slides-interactive-teaching/). I read their
+descriptions and did not test them.
+
+## How this was made
+
+I wrote these skills for my own work and rewrote them for this repository. The code and texts were made with AI coding
+agents, mainly Claude Code. I decided what they should do and reviewed the result.
+
+[CI](.github/workflows/ci.yml) runs the tests of `shots` on Linux and Windows. macOS is not tested. A skill is a text that
+steers a model, so its result differs from run to run, and no test here covers that.
+
+Bugs and ideas are welcome as issues: see [CONTRIBUTING.md](CONTRIBUTING.md). Security problems:
+[SECURITY.md](SECURITY.md).
+
+## Licence
+
+[MIT](LICENSE), Isaak Vervenne. The npm packages that `shots` installs have their own licences, listed in
+[its README](skills/shots/README.md#licences).
