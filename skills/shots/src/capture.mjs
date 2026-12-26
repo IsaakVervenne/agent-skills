@@ -1,6 +1,6 @@
 // The `run` command: the page matrix from shots.config.mjs.
 // Stages: config, prepare, services, warm-up, capture (pool), sheets, report, teardown; each is timed in stageMs.
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import {
   applyReplace,
@@ -327,7 +327,9 @@ export async function runCommand(ctx) {
   const { run, dir: runDir } = await prepareRunDir(resolve(ctx.cwd, f.out), f.label);
   const logDir = join(runDir, 'logs');
   await Promise.all(['shots', 'aria', 'crops', 'logs'].map((d) => mkdir(join(runDir, d), { recursive: true })));
-  const sctx = { cwd: ctx.cwd, out: f.out, logDir, log: ctx.log };
+  // In the run folder, which prepareRunDir just created: nothing of the user or of another run can be in it.
+  const tmp = join(runDir, 'tmp');
+  const sctx = { cwd: ctx.cwd, out: f.out, logDir, tmp, log: ctx.log };
 
   /** @type {Awaited<ReturnType<typeof startServices>> | null} */
   let services = null;
@@ -336,6 +338,7 @@ export async function runCommand(ctx) {
     /** @type {Record<string, string>} */
     let vars = { data: stateDirs(ctx.cwd, f.out).data, root: ctx.cwd };
     if (!baseUrl) {
+      await mkdir(tmp);
       await stage('prepare', () => prepare(config, sctx));
       services = await stage('services', () => startServices(config, sctx));
       baseUrl = services.baseUrl;
@@ -419,5 +422,6 @@ export async function runCommand(ctx) {
     };
   } finally {
     await services?.stop();
+    await rm(tmp, { recursive: true, force: true });
   }
 }
