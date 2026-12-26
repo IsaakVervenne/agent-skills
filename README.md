@@ -26,7 +26,8 @@ In Claude Code, one command per skill:
 /plugin install step-through --marketplace IsaakVervenne/agent-skills
 ```
 
-The other skills install the same way, with their own name.
+The other skills install the same way, with their own name. If a skill does not show up right away, run `/reload-plugins`
+or start a new session.
 
 On a version before 2.1.275, add the marketplace first with `/plugin marketplace add IsaakVervenne/agent-skills`, then
 run `/plugin install shots@isaakvervenne`. Outside a session, put `claude` in front instead of the slash:
@@ -72,7 +73,7 @@ It also makes contact sheets, so the agent can look at many screenshots in one i
 
 ![Two phone screenshots side by side in the dark theme, labelled A1 board and B1 booking. The table on the board runs off the screen and the berth menu cuts off its text.](docs/images/shots-sheet.png)
 
-After a fix, `shots run --baseline r1` reports only what changed. The tool also takes frames of HTML animations, SVG files,
+After a fix, `shots run --baseline r1` compares every page with the first run and adds the changes to the report. The tool also takes frames of HTML animations, SVG files,
 office documents and draw.io diagrams. The last two need LibreOffice or draw.io on your machine.
 [Settings, checks and development](skills/shots/README.md).
 
@@ -81,8 +82,8 @@ office documents and draw.io diagrams. The last two need LibreOffice or draw.io 
 in a scripted way. [Playwright Test](https://playwright.dev/docs/test-snapshots) compares screenshots with a committed
 baseline, with a fixed clock, masks and several browsers. Use it for regression tests in CI.
 [shot-scraper](https://shot-scraper.datasette.io) is simpler for pictures in documentation. `shots` is built on Playwright
-and adds the layout checks, the contact sheets and the short report. The documentation of these tools, read in December
-2026, mentions none of those three.
+and adds the layout checks, the contact sheets and the short report. The pages of these tools that were
+read for this comparison, in December 2026, describe none of those three.
 
 **Limits.** Chromium only. A clean report means that the checks passed, and somebody still has to look. Fonts differ per
 system, so compare runs from the same machine.
@@ -175,9 +176,11 @@ and offers to fix it directly. The benchmark runs on your machine, so it says no
 I made these skills for my own work, and they were rewritten for this repository. The code and texts were made with AI coding
 agents, mainly Claude Code. I decided what they should do and reviewed the result.
 
-[CI](.github/workflows/ci.yml) runs the tests of `shots` on Linux and Windows. macOS is not tested. A skill is a text that
-steers a model, so its result differs from run to run, and no automatic test covers that. Each skill was tried
-once or twice on a small invented or public project.
+The tests of `shots` pass on Linux. Windows is not verified yet: an earlier version failed 6 of 73 tests there, and the
+fixes have not run on Windows. The [CI workflow](.github/workflows/ci.yml) has a Windows job for this. macOS is not tested.
+
+A skill is a text that steers a model, so its result differs from run to run, and no automatic test covers that. Each
+skill was tried once or twice on a small invented or public project.
 
 Bugs and ideas are welcome as issues: see [CONTRIBUTING.md](CONTRIBUTING.md). Security problems:
 [SECURITY.md](SECURITY.md).

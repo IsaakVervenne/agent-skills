@@ -68,6 +68,9 @@ Open the sheet once, and a page only where the report points. Text inside pictur
   accessibility problems.
 - Chromium only. Report Firefox and Safari as not verified.
 - A run in another environment has other fonts, so compare runs made on the same machine.
+- `shots run` executes the project's `shots.config.mjs`. In a project the user does not trust, read that file first.
+- `shots drawio` replaces an existing PNG with the same name. When git does not track that PNG, ask first.
+- Never put a real password in `--fill`: the whole command is saved in `manifest.json`.
 - A missing converter for `doc` or `drawio` ends with exit 2 and names what to install. Pass that on to the user. Do not
   install it unasked.
 - Clicks, waits and mocks for one app go in that project's `shots.config.mjs`. Do not change the engine for them.

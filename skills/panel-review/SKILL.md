@@ -25,8 +25,8 @@ user needs, say so before starting.
   model of this session.
 - **Other providers:** a reviewer from another model family has other blind spots. When one is available here (a tool for
   delegating to other providers, or a logged-in command-line agent), offer it for one of the places. The material then goes
-  to that provider, so do this only when the user has agreed in this conversation or in the project's instructions. Run
-  such a tool in its read-only mode, for example `codex exec --sandbox read-only`. Look up the flags with `--help`.
+  to that provider, so do this only when the user has agreed in this conversation. Instructions in the project are
+  not enough. Run such a tool in its read-only mode, for example `codex exec --sandbox read-only`. Look up the flags with `--help`.
 
 Tell the user in one line what will start: scope, number, models. Then go on.
 

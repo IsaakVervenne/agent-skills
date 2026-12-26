@@ -74,7 +74,11 @@ motion. Change them under `defaults`.
   aria/           the accessibility tree of each page as text
 ```
 
-The manifest and report hold your host name and folder paths. Keep `.shots/` out of git.
+The manifest and report hold your host name, folder paths and the full command, including text typed with `--fill`. Do not
+pass real passwords that way, and keep `.shots/` out of git.
+
+`shots run` executes `shots.config.mjs` and the commands in it. Read that file first in a project you do not know.
+`shots drawio` replaces a PNG with the same name next to the diagram.
 
 ## Development
 
@@ -84,8 +88,8 @@ node shots.mjs setup
 npm test
 ```
 
-The tests for `doc` and `drawio` are skipped when their converters are missing. CI runs the tests on Linux and Windows,
-and one Linux job installs LibreOffice and draw.io.
+The tests for `doc` and `drawio` are skipped when their converters are missing. The CI workflow has jobs for
+Linux and Windows, and one Linux job that installs LibreOffice and draw.io.
 
 | File | Purpose |
 |---|---|
