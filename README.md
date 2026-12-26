@@ -176,8 +176,8 @@ and offers to fix it directly. The benchmark runs on your machine, so it says no
 I made these skills for my own work, and they were rewritten for this repository. The code and texts were made with AI coding
 agents, mainly Claude Code. I decided what they should do and reviewed the result.
 
-The tests of `shots` pass on Linux. Windows is not verified yet: an earlier version failed 6 of 73 tests there, and the
-fixes have not run on Windows. The [CI workflow](.github/workflows/ci.yml) has a Windows job for this. macOS is not tested.
+[CI](.github/workflows/ci.yml) runs the tests of `shots` on Linux and Windows. The parts for office documents and draw.io
+are tested on Linux only. macOS is not tested.
 
 A skill is a text that steers a model, so its result differs from run to run, and no automatic test covers that. Each
 skill was tried once or twice on a small invented or public project.
