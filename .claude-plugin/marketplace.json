@@ -34,6 +34,13 @@
       "description": "A read-only second opinion on whether a project's work still fits its goal, with a shorter route",
       "category": "productivity",
       "license": "MIT"
+    },
+    {
+      "name": "panel-review",
+      "source": "./skills/panel-review",
+      "description": "Independent reviews of a plan, document, design or change, merged without losing a blocker. Starts 2 subagents or more",
+      "category": "development",
+      "license": "MIT"
     }
   ]
 }

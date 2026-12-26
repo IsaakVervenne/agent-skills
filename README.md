@@ -10,6 +10,10 @@ agent loads when a task calls for it. Each folder in [`skills/`](skills) works o
 | [`step-through`](#step-through) | An HTML page that walks through a worked example with the arrow keys |
 | [`project-status`](#project-status) | A one-minute overview of a project: done, left, and what waits for you |
 | [`scope-audit`](#scope-audit) | A second opinion on whether the work still fits the goal, and a shorter route |
+| [`panel-review`](#panel-review) | Independent reviews of a plan, document or design, merged into one list. **Starts 2 subagents or more** |
+
+The skills marked with a number of subagents use several times the tokens of a normal task. They start only when you type
+their name, such as `/panel-review`. Claude cannot start them by itself.
 
 ## Install
 
@@ -39,7 +43,8 @@ tells you so. `project-status` and `scope-audit` can read issues and pull reques
 | Gemini CLI ([docs](https://geminicli.com/docs/cli/skills/)) | `~/.gemini/skills/` or `~/.agents/skills/` | `.gemini/skills/` or `.agents/skills/` |
 
 I use these skills in Claude Code. The Codex and Gemini CLI rows come from their documentation, and I have not tried this
-repository there.
+repository there. The rule that the three expensive skills start only by name is a setting of Claude Code. Another agent may
+ignore it.
 
 ## shots
 
@@ -124,6 +129,19 @@ of the added code served no goal of the first version.
 It is an opinion based on commits and documents. It does not know how many hours you worked, and it says so.
 
 [Instructions for the agent](skills/scope-audit/SKILL.md)
+
+## panel-review
+
+Type `/panel-review plan.md`. Two reviewers get the same brief and do not see each other's work. One checks every claim
+against its source. The other assumes that the plan failed and looks for the cause. Claude then opens each place they name,
+and every blocker appears in the answer, also a rejected one.
+
+For bugs in a code change, use `/code-review`, which is built into Claude Code and costs less. This skill is meant for
+plans, documents, designs and diagrams. By default all reviewers are Claude models, so they can share blind spots, and the
+answer says so. With your permission, a reviewer from another provider can take one of the places. Many similar skills
+exist, such as [review-council](https://www.skills.sh/wiseiodev/skills/review-council), which revises the document as well.
+
+[Instructions for the agent](skills/panel-review/SKILL.md)
 
 ## How this was made
 
