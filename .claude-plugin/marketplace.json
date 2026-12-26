@@ -41,6 +41,13 @@
       "description": "Independent reviews of a plan, document, design or change, merged without losing a blocker. Starts 2 subagents or more",
       "category": "development",
       "license": "MIT"
+    },
+    {
+      "name": "research-swarm",
+      "source": "./skills/research-swarm",
+      "description": "Research over a codebase, documents or mixed sources, with checked claims and kept reports. Starts 4 subagents or more",
+      "category": "research",
+      "license": "MIT"
     }
   ]
 }

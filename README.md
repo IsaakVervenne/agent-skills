@@ -11,6 +11,7 @@ agent loads when a task calls for it. Each folder in [`skills/`](skills) works o
 | [`project-status`](#project-status) | A one-minute overview of a project: done, left, and what waits for you |
 | [`scope-audit`](#scope-audit) | A second opinion on whether the work still fits the goal, and a shorter route |
 | [`panel-review`](#panel-review) | Independent reviews of a plan, document or design, merged into one list. **Starts 2 subagents or more** |
+| [`research-swarm`](#research-swarm) | Research over a codebase or a pile of documents, with checked claims. **Starts 4 subagents or more** |
 
 The skills marked with a number of subagents use several times the tokens of a normal task. They start only when you type
 their name, such as `/panel-review`. Claude cannot start them by itself.
@@ -142,6 +143,20 @@ answer says so. With your permission, a reviewer from another provider can take 
 exist, such as [review-council](https://www.skills.sh/wiseiodev/skills/review-council), which revises the document as well.
 
 [Instructions for the agent](skills/panel-review/SKILL.md)
+
+## research-swarm
+
+Type `/research-swarm` and a question. Three subagents each take a separate part of the material and write a report with a
+source for every claim. A fourth opens the most important sources again, tries to disprove the claims, and writes an
+overview that includes the corrections. The reports stay in a folder, so you can follow the evidence later.
+
+In a trial on the source code of a public command-line tool, the checker corrected seven claims of the two workers. One
+correction was a risk that both had missed.
+
+For a question about the web alone, use `/deep-research`, which is built into Claude Code. This skill is meant for a large
+codebase, a folder of documents, or a mix of those with the web.
+
+[Instructions for the agent](skills/research-swarm/SKILL.md)
 
 ## How this was made
 
