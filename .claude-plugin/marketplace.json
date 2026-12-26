@@ -20,6 +20,13 @@
       "description": "Interactive step-by-step pages for a worked example, algorithm, calculation or process",
       "category": "learning",
       "license": "MIT"
+    },
+    {
+      "name": "project-status",
+      "source": "./skills/project-status",
+      "description": "A one-minute, read-only overview of a project from git, GitHub and its own docs",
+      "category": "productivity",
+      "license": "MIT"
     }
   ]
 }

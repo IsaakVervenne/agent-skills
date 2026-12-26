@@ -8,6 +8,7 @@ agent loads when a task calls for it. Each folder in [`skills/`](skills) works o
 |---|---|
 | [`shots`](#shots) | Your agent checks its own visual work: a fixed set of screenshots, layout checks and a short report |
 | [`step-through`](#step-through) | An HTML page that walks through a worked example with the arrow keys |
+| [`project-status`](#project-status) | A one-minute overview of a project: done, left, and what waits for you |
 
 ## Install
 
@@ -18,12 +19,15 @@ In Claude Code, one command per skill:
 /plugin install step-through --marketplace IsaakVervenne/agent-skills
 ```
 
+The other skills install the same way, with their own name.
+
 On a version before 2.1.275, add the marketplace first with `/plugin marketplace add IsaakVervenne/agent-skills`, then
 run `/plugin install shots@isaakvervenne`. Outside a session, put `claude` in front instead of the slash:
 `claude plugin marketplace add ...` and `claude plugin install ...`.
 
 `shots` also needs Node 22 or later and one download of a headless browser. The agent runs that setup the first time and
-tells you so. The other skill needs nothing.
+tells you so. `project-status` and `scope-audit` can read issues and pull requests when the
+[GitHub CLI](https://cli.github.com) is installed, and work from git alone without it. The other skills need nothing extra.
 
 **By hand, or for another agent:** copy one folder from `skills/` into the folder where your agent looks for skills.
 
@@ -96,13 +100,25 @@ prevents a common mistake in generated explanations: a number that does not foll
 animations, see [Make Slides](https://weihaoqu.github.io/learnAIDoc/wiki/make-slides-interactive-teaching/). I read their
 descriptions and did not test them.
 
+## project-status
+
+Ask *"Where does this project stand?"* and get an answer of at most 25 lines: what is done, something to look at, what is
+left, and the questions that only you can answer, each with a recommendation. The skill reads git, GitHub and the project's
+own documents, and changes nothing. It checks a status file against the merged work, because such a file is often behind.
+
+Claude Code can answer this question without a skill too. The skill adds a fixed form, the separation between merged and
+verified work, and the habit of naming what it could not check.
+
+[Instructions for the agent](skills/project-status/SKILL.md)
+
 ## How this was made
 
 I wrote these skills for my own work and rewrote them for this repository. The code and texts were made with AI coding
 agents, mainly Claude Code. I decided what they should do and reviewed the result.
 
 [CI](.github/workflows/ci.yml) runs the tests of `shots` on Linux and Windows. macOS is not tested. A skill is a text that
-steers a model, so its result differs from run to run, and no test here covers that.
+steers a model, so its result differs from run to run, and no automatic test covers that. I tried each skill on a small
+invented or public project before publishing it.
 
 Bugs and ideas are welcome as issues: see [CONTRIBUTING.md](CONTRIBUTING.md). Security problems:
 [SECURITY.md](SECURITY.md).
