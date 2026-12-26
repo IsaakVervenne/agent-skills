@@ -1,0 +1,108 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repo:
+    name: Lint and secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: npm ci --ignore-scripts --no-fund
+      - run: npm run check
+      - run: npm run lint
+      - run: uvx ruff@0.15.0 check .
+      - name: gitleaks over the full history
+        env:
+          VERSION: 8.30.1
+          SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          curl -sSfL -o gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v$VERSION/gitleaks_${VERSION}_linux_x64.tar.gz"
+          echo "$SHA256  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --no-banner --redact .
+
+  shots:
+    name: shots (${{ matrix.os }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [22]
+        include:
+          - os: ubuntu-latest
+            node: 24
+    defaults:
+      run:
+        working-directory: skills/shots
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+      - run: node shots.mjs setup
+      - run: npm test
+      - name: The README example finds its four planted defects
+        working-directory: examples/shots
+        shell: bash
+        run: |
+          node ../../skills/shots/shots.mjs run --label ci && status=0 || status=$?
+          cat .shots/ci/report.md
+          test "$status" = 1
+          for check in hscroll control-truncated min-font axe:color-contrast; do grep -q "error $check " .shots/ci/report.md; done
+
+  documents:
+    name: shots doc and drawio (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: skills/shots
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Install LibreOffice and draw.io
+        env:
+          VERSION: 32.6.10
+          SHA256: fc96faafe68cb4e06c0b7116779891592b20fce2cde7907adec504f23c5af83c
+        run: |
+          curl -sSfL -o /tmp/drawio.deb "https://github.com/jgraph/drawio-desktop/releases/download/v$VERSION/drawio-amd64-$VERSION.deb"
+          echo "$SHA256  /tmp/drawio.deb" | sha256sum -c -
+          sudo apt-get update -q
+          sudo apt-get install -yq --no-install-recommends libreoffice-impress-nogui libreoffice-writer-nogui libreoffice-calc-nogui fonts-crosextra-carlito fonts-liberation xvfb xauth /tmp/drawio.deb
+          printf '#!/bin/sh\nexec xvfb-run -a /usr/bin/drawio --no-sandbox "$@"\n' > "$RUNNER_TEMP/drawio"
+          chmod +x "$RUNNER_TEMP/drawio"
+          echo "SHOTS_DRAWIO=$RUNNER_TEMP/drawio" >> "$GITHUB_ENV"
+      - run: node shots.mjs setup
+      - run: node --test --test-reporter=spec test/doc.test.mjs test/drawio.test.mjs | tee /tmp/out.txt
+        shell: bash
+      - name: No test was skipped
+        run: grep -q "skipped 0" /tmp/out.txt

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Book a berth</title>
+  <link rel="stylesheet" href="harbour.css">
+  <script src="harbour.js"></script>
+</head>
+<body>
+  <header><b>Port Ellery</b><nav><a href="index.html">Board</a><a href="booking.html">Book a berth</a></nav></header>
+  <main>
+    <h1>Book a berth</h1>
+    <p class="muted">The harbour master confirms within the hour.</p>
+    <form class="card">
+      <label>Boat name <input name="boat" value="Marigold"></label>
+      <label>Berth
+        <select name="berth"><option>North 12, up to 24 m, shore power</option><option>South 1, up to 9 m</option></select>
+      </label>
+      <label>Nights <input name="nights" type="number" value="2"></label>
+      <button class="primary" type="button">Request berth</button>
+    </form>
+  </main>
+</body>
+</html>

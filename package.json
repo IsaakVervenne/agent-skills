@@ -1,0 +1,16 @@
+{
+  "name": "agent-skills-repo",
+  "private": true,
+  "description": "Checks for this repository. The skills do not need anything from here.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/check-repo.mjs",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "globals": "17.15.1"
+  }
+}

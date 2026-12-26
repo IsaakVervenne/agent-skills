@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 300">
+  <rect x="0" y="0" width="1600" height="300" fill="#fde7e5"/>
+  <text id="title" x="40" y="80" font-family="sans-serif" font-size="48" fill="#1d1d1f">Pipeline overview</text>
+  <!-- Runs past the right edge of the viewBox: the reader sees it cut off. -->
+  <text id="cut" x="1250" y="180" font-family="sans-serif" font-size="40" fill="#d63a3a">this label is cut off at the edge</text>
+  <!-- 14 user units at 1600 wide shown at 800 px is 7 px on screen. -->
+  <text id="tiny" x="40" y="260" font-family="sans-serif" font-size="14" fill="#6b6b70">footnote that is too small to read</text>
+</svg>

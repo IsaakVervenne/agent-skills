@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "run": "c",
+  "createdAt": "2026-11-27T12:00:00.000Z",
+  "command": "run",
+  "argv": [
+    "run"
+  ],
+  "options": {},
+  "project": {
+    "dir": "/fixture",
+    "commit": null,
+    "dirty": null
+  },
+  "engine": {
+    "version": "0.0.0",
+    "commit": null
+  },
+  "host": {
+    "name": "laptop",
+    "os": "Linux 6.8.0",
+    "platform": "linux",
+    "arch": "x64",
+    "release": "6.8.0",
+    "node": "v22.0.0"
+  },
+  "playwright": {
+    "version": "1.65.1"
+  },
+  "browser": {
+    "name": "chromium-headless-shell",
+    "build": "1248",
+    "version": "141.0.7390.37"
+  },
+  "configHash": null,
+  "sheets": {},
+  "shots": [
+    {
+      "name": "same",
+      "file": "shots/same.png",
+      "simulated": false
+    },
+    {
+      "name": "changed",
+      "file": "shots/changed.png",
+      "simulated": false
+    },
+    {
+      "name": "resized",
+      "file": "shots/resized.png",
+      "simulated": false
+    },
+    {
+      "name": "masked",
+      "file": "shots/masked.png",
+      "simulated": false
+    },
+    {
+      "name": "removed",
+      "file": "shots/removed.png",
+      "simulated": false
+    }
+  ]
+}

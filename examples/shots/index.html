@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Port Ellery harbour board</title>
+  <link rel="stylesheet" href="harbour.css">
+  <script src="harbour.js"></script>
+</head>
+<body>
+  <header><b>Port Ellery</b><nav><a href="index.html">Board</a><a href="booking.html">Book a berth</a></nav></header>
+  <main>
+    <h1>Harbour board</h1>
+    <p class="muted">Wind south-west 4, high tide at 14:20</p>
+    <div class="stats">
+      <div class="card"><span class="muted">Berths free</span><strong>7</strong></div>
+      <div class="card"><span class="muted">Arriving today</span><strong>12</strong></div>
+      <div class="card"><span class="muted">Late</span><strong>1</strong></div>
+    </div>
+    <p><button id="only-late">Show late boats</button></p>
+    <table id="berths">
+      <tr><th>Boat</th><th>Length</th><th>Berth</th><th>Arrives</th><th>Status</th></tr>
+      <tr><td>Grey Heron</td><td>9.4 m</td><td>North 3</td><td>11:05</td><td class="free">Moored</td></tr>
+      <tr><td>Marigold</td><td>12.1 m</td><td>North 12</td><td>12:40</td><td>Expected</td></tr>
+      <tr><td>Second Wind</td><td>7.8 m</td><td>South 1</td><td>13:15</td><td class="late">Late</td></tr>
+      <tr><td>Tern</td><td>10.6 m</td><td>South 8</td><td>16:30</td><td>Expected</td></tr>
+    </table>
+    <p class="muted note">Tide times are for the harbour entrance.</p>
+  </main>
+</body>
+</html>

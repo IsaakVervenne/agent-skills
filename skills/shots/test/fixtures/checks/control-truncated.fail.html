@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>fixture</title><style>body{font:16px/1.4 sans-serif;color:#000;background:#fff;margin:8px}</style>
+<style>input,select{font:16px sans-serif;width:120px;box-sizing:border-box}</style></head><body><main>
+<label>Search <input id="ph" placeholder="Search runs by model name or label"></label>
+<label>Name <input id="val" value="claude-opus-5-5-20261127-long-name"></label>
+<label>Model <select id="sel"><option>Claude Opus 5.5 with a long label</option></select></label>
+<label>Plain <select id="sel-flat" style="appearance:none"><option>Claude Opus 5.5 with a long label</option></select></label>
+<label>Edge <select id="sel-edge" style="padding:0 4px;border:1px solid #000"><option>Opus 5.5 long</option></select></label>
+<script>
+  // Room for the text plus 8 px, so the text fits the content box and only the arrow cuts it off.
+  const edge = document.getElementById('sel-edge');
+  const ctx = document.createElement('canvas').getContext('2d');
+  ctx.font = '16px sans-serif';
+  edge.style.width = `${Math.ceil(ctx.measureText('Opus 5.5 long').width) + 8 + 8 + 2}px`;
+</script>
+<input id="btn" type="submit" value="Save all settings and close" style="width:100px">
+</main></body></html>

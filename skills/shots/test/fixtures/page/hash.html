@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hash-driven page fixture</title>
+<style>
+  body { margin: 0; padding: 40px; font: 24px/1.4 sans-serif; background: #fdfcf8; color: #1d1d1f; }
+  h1 { margin: 0 0 20px; font-size: 48px; }
+  #status { color: #6b6b70; }
+  button { font: inherit; padding: 8px 16px; }
+  button:hover { background: #ffd84d; }
+  input { font: inherit; padding: 6px 10px; width: 320px; }
+  .tall { height: 1800px; border-left: 8px solid #4a63d9; margin-top: 30px; padding-left: 20px; }
+</style>
+</head>
+<body>
+  <h1 id="step">loading</h1>
+  <p id="status">not ready</p>
+  <p><button id="toggle" type="button">Toggle</button> <span id="clicked">not clicked</span></p>
+  <p><input id="name" placeholder="name"> <span id="echo"></span></p>
+  <div class="tall" id="tall">Long content for --full.<div style="position:absolute;top:1900px">bottom marker</div></div>
+  <script>
+    // Like a video player with time links: the hash is read once on load, never on hashchange, so each fragment needs a
+    // fresh load.
+    const m = location.hash.match(/^#s=(\d+)(?:\.(\d+))?$/);
+    document.getElementById('step').textContent = m ? `Step ${m[1]}${m[2] ? '.' + m[2] : ''}` : 'Start';
+    // Ready only after a timer, as fonts and sketches would be.
+    setTimeout(() => {
+      window.pageReady = true;
+      document.getElementById('status').textContent = 'ready';
+    }, 300);
+    document.getElementById('toggle').addEventListener('click', () => {
+      document.getElementById('clicked').textContent = 'clicked';
+    });
+    document.getElementById('name').addEventListener('input', (e) => {
+      document.getElementById('echo').textContent = `hello ${e.target.value}`;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Canvas and requestAnimationFrame fixture</title>
+<style>body { margin: 0; background: #101418; } canvas { display: block; }</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+  const c = document.getElementById('c');
+  const W = (c.width = innerWidth);
+  const H = (c.height = innerHeight);
+  const g = c.getContext('2d');
+  // Random stars: identical across runs only with --seed.
+  const stars = Array.from({ length: 80 }, () => [Math.random() * W, Math.random() * H, 1 + Math.random() * 2]);
+  let t0 = null;
+  let ticks = 0;
+  setInterval(() => ticks++, 100);
+  function draw(ts) {
+    if (t0 === null) t0 = ts;
+    const t = (ts - t0) / 1000;
+    g.fillStyle = '#101418';
+    g.fillRect(0, 0, W, H);
+    g.fillStyle = '#ffffffaa';
+    for (const [x, y, r] of stars) { g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); }
+    g.fillStyle = '#ffd84d';
+    g.beginPath();
+    g.arc(W / 2 + 0.35 * W * Math.cos(t * 2), H / 2 + 0.3 * H * Math.sin(t * 2), 40, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#e8e8e8';
+    g.font = '24px monospace';
+    g.fillText(`t=${t.toFixed(3)}s  timer ticks=${ticks}  date=${new Date().toISOString().slice(11, 23)}`, 40, 60);
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CSS animation fixture</title>
+<style>
+  body { margin: 0; font: 16px/1.2 sans-serif; background: #f6f5f0; }
+  .track { position: relative; height: 120px; margin: 40px; border: 2px solid #333; }
+  .box { position: absolute; top: 20px; left: 0; width: 80px; height: 80px; background: #2a6fd6;
+         animation: slide 2s linear infinite; }
+  .late { position: absolute; top: 20px; right: 20px; width: 80px; height: 80px; background: #d63a3a;
+          opacity: 0; animation: fade 1s ease-in 0.5s forwards; }
+  .spin { width: 60px; height: 60px; margin: 0 40px; border: 8px solid #2f9e5b; border-top-color: transparent;
+          border-radius: 50%; animation: spin 1s linear infinite; }
+  .bar { height: 16px; margin: 20px 40px; background: #ffd84d; transform-origin: left; transform: scaleX(0);
+         transition: transform 1.5s linear; }
+  .bar.go { transform: scaleX(1); }
+  @keyframes slide { from { left: 0; } to { left: calc(100% - 80px); } }
+  @keyframes fade { to { opacity: 1; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+  <div class="track"><div class="box"></div><div class="late"></div></div>
+  <div class="spin"></div>
+  <div class="bar" id="bar"></div>
+  <script>
+    // A transition started by a timer: the page clock decides when it starts, Web Animations how far it is.
+    setTimeout(() => document.getElementById('bar').classList.add('go'), 500);
+  </script>
+</body>
+</html>

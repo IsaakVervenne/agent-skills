@@ -1,0 +1,30 @@
+name: Bug
+description: A skill or tool does something else than its documentation says
+labels: [bug]
+body:
+  - type: input
+    id: skill
+    attributes:
+      label: Skill
+      placeholder: shots
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: For `shots`, include the command and its last output line. Leave out private paths and data.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to repeat it
+      description: The smaller the example, the faster it is found.
+  - type: input
+    id: system
+    attributes:
+      label: System
+      placeholder: Windows 11, Node 22.12, Claude Code 2.1.300
+    validations:
+      required: true

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 600 200" width="600" height="200">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Kalam&amp;display=swap');
+    @font-face { font-family: 'Hand'; src: url('fonts/hand.woff2') format('woff2'); }
+    text { font-family: 'Hand', 'Kalam', cursive; }
+  </style>
+  <rect width="600" height="200" fill="#e3f6ea"/>
+  <text x="30" y="90" font-size="36" fill="#1d1d1f">Uses a web font</text>
+  <image href="logo.png" x="480" y="30" width="80" height="80"/>
+</svg>

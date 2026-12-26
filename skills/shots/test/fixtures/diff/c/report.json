@@ -1,0 +1,181 @@
+{
+  "schema": 1,
+  "run": "c",
+  "command": "run",
+  "summary": {
+    "shots": 5,
+    "failures": 0,
+    "warnings": 0,
+    "changed": null,
+    "axeIncomplete": 0
+  },
+  "failures": [],
+  "shots": [
+    {
+      "name": "same",
+      "file": "shots/same.png",
+      "kind": "page",
+      "page": "same",
+      "theme": null,
+      "state": null,
+      "size": {
+        "width": 40,
+        "height": 30,
+        "dpr": 1
+      },
+      "url": "file:///fixture/same.html",
+      "scale": "css",
+      "full": false,
+      "simulated": false,
+      "aria": "aria/same.yml",
+      "measure": {
+        "results": [],
+        "axe": null,
+        "metrics": {},
+        "boxes": {}
+      },
+      "diff": null,
+      "timings": {
+        "loadMs": 0,
+        "settleMs": 0,
+        "shotMs": 0
+      }
+    },
+    {
+      "name": "changed",
+      "file": "shots/changed.png",
+      "kind": "page",
+      "page": "changed",
+      "theme": null,
+      "state": null,
+      "size": {
+        "width": 40,
+        "height": 30,
+        "dpr": 1
+      },
+      "url": "file:///fixture/changed.html",
+      "scale": "css",
+      "full": false,
+      "simulated": false,
+      "aria": "aria/changed.yml",
+      "measure": {
+        "results": [],
+        "axe": null,
+        "metrics": {},
+        "boxes": {}
+      },
+      "diff": null,
+      "timings": {
+        "loadMs": 0,
+        "settleMs": 0,
+        "shotMs": 0
+      }
+    },
+    {
+      "name": "resized",
+      "file": "shots/resized.png",
+      "kind": "page",
+      "page": "resized",
+      "theme": null,
+      "state": null,
+      "size": {
+        "width": 40,
+        "height": 30,
+        "dpr": 1
+      },
+      "url": "file:///fixture/resized.html",
+      "scale": "css",
+      "full": false,
+      "simulated": false,
+      "aria": "aria/resized.yml",
+      "measure": {
+        "results": [],
+        "axe": null,
+        "metrics": {},
+        "boxes": {}
+      },
+      "diff": null,
+      "timings": {
+        "loadMs": 0,
+        "settleMs": 0,
+        "shotMs": 0
+      }
+    },
+    {
+      "name": "masked",
+      "file": "shots/masked.png",
+      "kind": "page",
+      "page": "masked",
+      "theme": null,
+      "state": null,
+      "size": {
+        "width": 40,
+        "height": 30,
+        "dpr": 1
+      },
+      "url": "file:///fixture/masked.html",
+      "scale": "css",
+      "full": false,
+      "simulated": false,
+      "aria": null,
+      "measure": {
+        "results": [],
+        "axe": null,
+        "metrics": {},
+        "boxes": {
+          ".clock": {
+            "x": 2,
+            "y": 2,
+            "width": 6,
+            "height": 4
+          },
+          "header": {
+            "x": 0,
+            "y": 0,
+            "width": 40,
+            "height": 8
+          }
+        }
+      },
+      "diff": null,
+      "timings": {
+        "loadMs": 0,
+        "settleMs": 0,
+        "shotMs": 0
+      }
+    },
+    {
+      "name": "removed",
+      "file": "shots/removed.png",
+      "kind": "page",
+      "page": "removed",
+      "theme": null,
+      "state": null,
+      "size": {
+        "width": 40,
+        "height": 30,
+        "dpr": 1
+      },
+      "url": "file:///fixture/removed.html",
+      "scale": "css",
+      "full": false,
+      "simulated": false,
+      "aria": null,
+      "measure": {
+        "results": [],
+        "axe": null,
+        "metrics": {},
+        "boxes": {}
+      },
+      "diff": null,
+      "timings": {
+        "loadMs": 0,
+        "settleMs": 0,
+        "shotMs": 0
+      }
+    }
+  ],
+  "reviewSet": [],
+  "diff": null,
+  "stageMs": {}
+}

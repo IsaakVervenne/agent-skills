@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200" width="400" height="200">
+  <rect x="10" y="10" width="380" height="180" rx="12" fill="#e6ebff" stroke="#4a63d9" stroke-width="3"/>
+  <text x="200" y="90" font-family="sans-serif" font-size="28" text-anchor="middle" fill="#1d1d1f">Clean diagram</text>
+  <text x="200" y="135" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#4a63d9">every label fits</text>
+</svg>

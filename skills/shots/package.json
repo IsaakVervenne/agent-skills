@@ -1,0 +1,23 @@
+{
+  "name": "shots",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Deterministic screenshots, measurements and contact sheets for coding agents",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "shots": "shots.mjs"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "dependencies": {
+    "axe-core": "4.14.1",
+    "pixelmatch": "8.0.0",
+    "playwright-core": "1.64.0",
+    "pngjs": "7.0.0"
+  }
+}

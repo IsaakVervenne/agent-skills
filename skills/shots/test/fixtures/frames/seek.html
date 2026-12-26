@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Seek hook fixture</title>
+<style>
+  body { margin: 0; font: 28px/1.3 sans-serif; background: #fdfcf8; color: #1d1d1f; }
+  .player { margin: 60px; }
+  .bar { height: 20px; background: #e6ebff; margin-top: 30px; }
+  .fill { height: 100%; width: 0; background: #4a63d9; }
+  .caption { margin-top: 30px; font-size: 40px; }
+  .noise { margin-top: 30px; color: #6b6b70; }
+</style>
+</head>
+<body>
+<div class="player">
+  <div id="time">0.000 s</div>
+  <div class="bar"><div class="fill" id="fill"></div></div>
+  <div class="caption" id="caption"></div>
+  <div class="noise" id="noise"></div>
+</div>
+<script>
+  // Like an audio-driven player: the timeline is the media clock, not page timers. Without the hook the page would
+  // follow real time and never give the same frame twice.
+  const DURATION = 4000;
+  const captions = [[0, 'Intro'], [1000, 'Step one'], [2000, 'Step two'], [3000, 'Wrap-up']];
+  function render(ms) {
+    const t = Math.max(0, Math.min(DURATION, ms));
+    document.getElementById('time').textContent = `${(t / 1000).toFixed(3)} s`;
+    document.getElementById('fill').style.width = `${(100 * t) / DURATION}%`;
+    document.getElementById('caption').textContent = captions.filter(([at]) => at <= t).pop()[1];
+  }
+  // Stands in for media time, which no page clock controls; it stops once shots takes over the timeline.
+  const realStart = performance.timeOrigin;
+  let seeking = false;
+  function tick() {
+    if (seeking) return;
+    document.getElementById('noise').textContent = `playing since ${Math.round(performance.timeOrigin + performance.now() - realStart)} ms`;
+    requestAnimationFrame(tick);
+  }
+  tick();
+  window.__shotsSeek = async (ms) => {
+    seeking = true;
+    document.getElementById('noise').textContent = 'seeked';
+    render(ms);
+    await new Promise((r) => setTimeout(r, 0));
+  };
+  render(0);
+</script>
+</body>
+</html>
