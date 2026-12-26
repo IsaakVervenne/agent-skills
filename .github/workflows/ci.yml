@@ -102,7 +102,10 @@ jobs:
           chmod +x "$RUNNER_TEMP/drawio"
           echo "SHOTS_DRAWIO=$RUNNER_TEMP/drawio" >> "$GITHUB_ENV"
       - run: node shots.mjs setup
-      - run: node --test --test-reporter=spec test/doc.test.mjs test/drawio.test.mjs | tee /tmp/out.txt
+      - name: Tests, none of them skipped
         shell: bash
-      - name: No test was skipped
-        run: grep -q "skipped 0" /tmp/out.txt
+        run: |
+          node --test --test-reporter=spec test/doc.test.mjs test/drawio.test.mjs | tee /tmp/out.txt
+          grep -q "a deck and a docx" /tmp/out.txt
+          grep -q "PNG next to the source" /tmp/out.txt
+          ! grep -q "is missing" /tmp/out.txt

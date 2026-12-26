@@ -70,15 +70,15 @@ describe('shots drawio', { skip }, () => {
 });
 
 describe('shots drawio without the tools', () => {
-  test('a missing draw.io is a usage error', () => {
+  test('missing tools are one usage error that names them all', () => {
     const s = scratch();
     try {
       copyFileSync(FIXTURE, join(s.dir, 'overlap.drawio'));
       const r = spawnSync(process.execPath, [join(ENGINE, 'src', 'cli.mjs'), 'drawio', 'overlap.drawio'], {
-        cwd: s.dir, encoding: 'utf8', env: { ...process.env, SHOTS_DRAWIO: join(s.dir, 'no-drawio') },
+        cwd: s.dir, encoding: 'utf8', env: { ...process.env, SHOTS_DRAWIO: join(s.dir, 'no-drawio'), SHOTS_UV: join(s.dir, 'no-uv') },
       });
       assert.equal(r.status, 2, r.stderr);
-      assert.match(r.stdout.trim().split('\n').pop() ?? '', /draw\.io desktop not found/);
+      assert.match(r.stdout.trim().split('\n').pop() ?? '', /draw\.io desktop not found .*; uv not found /);
     } finally {
       s.cleanup();
     }

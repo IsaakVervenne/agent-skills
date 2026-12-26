@@ -6,7 +6,7 @@ import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { launchBrowser } from './browser.mjs';
-import { findTool, fileSlug, parseChars, runPython, runTool } from './doc.mjs';
+import { fileSlug, parseChars, requireTools, runPython, runTool, TOOLS } from './doc.mjs';
 import { contactSheets, finishRun, imageSize, startRun, uniqueName } from './page.mjs';
 import { rel } from './report.mjs';
 import { expandGlobs } from './svg.mjs';
@@ -67,10 +67,7 @@ export async function parsePalette(list, cwd) {
  * @param {number} scale
  */
 async function exportPng(file, png, scale) {
-  const drawio = findTool('drawio', 'SHOTS_DRAWIO');
-  const r = await runTool(drawio, ['-x', '-f', 'png', '-s', String(scale), '-o', png, file], {
-    timeoutMs: 120_000, what: 'draw.io desktop', hint: 'install it (https://github.com/jgraph/drawio-desktop) or set SHOTS_DRAWIO to its program',
-  });
+  const r = await runTool(TOOLS.drawio.find(), ['-x', '-f', 'png', '-s', String(scale), '-o', png, file], { timeoutMs: 120_000 });
   if (r.timedOut) throw new Error('draw.io took longer than 120 s');
   /** @type {Buffer|null} */
   let buf = null;
@@ -98,6 +95,7 @@ export async function drawioCommand(ctx) {
   for (const file of files) {
     if (extname(file).toLowerCase() !== '.drawio') throw new ShotsError(`${file}: shots drawio takes .drawio files`);
   }
+  requireTools(['drawio', 'uv']);
   const run = await startRun(ctx);
   await mkdir(join(run.dir, 'shots'), { recursive: true });
   /** @type {ShotRecord[]} */

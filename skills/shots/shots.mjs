@@ -48,7 +48,10 @@ async function setup() {
     process.stdout.write(`shots: ready, chromium-headless-shell ${browser.version()}\n`);
     await browser.close();
   } catch (err) {
-    process.stderr.write(`${err}\n`);
+    // Playwright's message repeats the whole browser log; the lines the browser wrote itself hold the cause.
+    const lines = String(err).split('\n');
+    const own = lines.filter((l) => /^\s*\[pid=\d+\]\[err\]/.test(l));
+    process.stderr.write(`${(own.length ? own : lines).slice(0, 5).join('\n')}\n`);
     const libs = process.platform === 'linux' ? `; on Linux it may lack system libraries: sudo "${process.execPath}" "${PLAYWRIGHT}" install-deps chromium-headless-shell` : '';
     fail(`setup: the browser is installed but does not start${libs}`);
   }

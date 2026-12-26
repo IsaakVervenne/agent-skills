@@ -8,7 +8,7 @@ import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import os from 'node:os';
-import { basename, dirname, extname, join, relative } from 'node:path';
+import { basename, delimiter, dirname, extname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { launchBrowser } from './browser.mjs';
 import { contactSheets, finishRun, startRun, uniqueName } from './page.mjs';
@@ -89,14 +89,37 @@ export function findTool(name, envVar) {
   return usual && existsSync(usual) ? usual : name;
 }
 
+/** What `doc` and `drawio` need besides Node, and where to get it. */
+export const TOOLS = {
+  soffice: { what: 'LibreOffice', hint: 'install it (https://www.libreoffice.org) or set SHOTS_SOFFICE to its soffice program', find: () => findTool('soffice', 'SHOTS_SOFFICE') },
+  drawio: { what: 'draw.io desktop', hint: 'install it (https://github.com/jgraph/drawio-desktop) or set SHOTS_DRAWIO to its program', find: () => findTool('drawio', 'SHOTS_DRAWIO') },
+  uv: { what: 'uv', hint: 'install it (https://docs.astral.sh/uv/) or set SHOTS_UV to its program', find: () => process.env.SHOTS_UV || 'uv' },
+};
+
+/** @param {string} cmd  a path, or a name to look up on PATH */
+function onDisk(cmd) {
+  if (/[\\/]/.test(cmd)) return existsSync(cmd);
+  const exts = process.platform === 'win32' ? ['', ...(process.env.PATHEXT ?? '.EXE;.CMD').split(';')] : [''];
+  return (process.env.PATH ?? '').split(delimiter).some((dir) => exts.some((ext) => existsSync(join(dir, cmd + ext))));
+}
+
 /**
- * Runs a program and collects its output. A program that is not found is a usage error that names the fix.
+ * Checks the converters before a run starts, so one message names everything that is missing.
+ * @param {(keyof typeof TOOLS)[]} names
+ */
+export function requireTools(names) {
+  const missing = names.map((n) => TOOLS[n]).filter((t) => !onDisk(t.find()));
+  if (missing.length) throw new ShotsError(missing.map((t) => `${t.what} not found (${t.find()}): ${t.hint}`).join('; '));
+}
+
+/**
+ * Runs a program and collects its output.
  * @param {string} cmd
  * @param {string[]} args
- * @param {{ timeoutMs: number, what: string, hint: string, cwd?: string }} options
+ * @param {{ timeoutMs: number, cwd?: string }} options
  * @returns {Promise<{ code: number|null, stdout: string, stderr: string, timedOut: boolean }>}
  */
-export function runTool(cmd, args, { timeoutMs, what, hint, cwd }) {
+export function runTool(cmd, args, { timeoutMs, cwd }) {
   return new Promise((resolvePromise, reject) => {
     const child = spawn(cmd, args, { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
     let stdout = '';
@@ -110,8 +133,7 @@ export function runTool(cmd, args, { timeoutMs, what, hint, cwd }) {
     }, timeoutMs);
     child.on('error', (err) => {
       clearTimeout(timer);
-      if (/** @type {any} */ (err).code === 'ENOENT') reject(new ShotsError(`${what} not found (${cmd}); ${hint}`));
-      else reject(err);
+      reject(err);
     });
     child.on('close', (code) => {
       clearTimeout(timer);
@@ -129,10 +151,7 @@ export function runTool(cmd, args, { timeoutMs, what, hint, cwd }) {
  * @returns {Promise<any>}
  */
 export async function runPython(script, args, timeoutMs = 600_000) {
-  const uv = process.env.SHOTS_UV || 'uv';
-  const r = await runTool(uv, ['run', '--quiet', '--script', join(SRC, script), ...args], {
-    timeoutMs, what: 'uv', hint: 'install uv (https://docs.astral.sh/uv/) or set SHOTS_UV',
-  });
+  const r = await runTool(TOOLS.uv.find(), ['run', '--quiet', '--script', join(SRC, script), ...args], { timeoutMs });
   if (r.timedOut) throw new Error(`${script} took longer than ${timeoutMs / 1000} s`);
   if (r.code !== 0) throw new Error(`${script} exited ${r.code}: ${r.stderr.trim().split('\n').slice(-3).join(' | ')}`);
   return JSON.parse(r.stdout);
@@ -159,15 +178,14 @@ export function fileSlug(file, cwd) {
  * @returns {Promise<string>}  the PDF
  */
 async function toPdf(file, outDir, { profile, hidden }) {
-  const soffice = findTool('soffice', 'SHOTS_SOFFICE');
   // LibreOffice 7.4 and later take export options as JSON after the filter name.
   const target = hidden && SLIDES.has(extname(file).toLowerCase())
     ? 'pdf:impress_pdf_Export:{"ExportHiddenSlides":{"type":"boolean","value":"true"}}'
     : 'pdf';
   const r = await runTool(
-    soffice,
+    TOOLS.soffice.find(),
     ['--headless', '--norestore', '--nologo', `-env:UserInstallation=${pathToFileURL(profile).href}`, '--convert-to', target, '--outdir', outDir, file],
-    { timeoutMs: 300_000, what: 'LibreOffice', hint: 'install it (https://www.libreoffice.org) or set SHOTS_SOFFICE to its soffice program' },
+    { timeoutMs: 300_000 },
   );
   const pdf = join(outDir, `${basename(file, extname(file))}.pdf`);
   if (r.timedOut) throw new Error('LibreOffice took longer than 300 s');
@@ -191,6 +209,7 @@ export async function docCommand(ctx) {
   for (const file of files) {
     if (!DOC_EXTS.includes(extname(file).toLowerCase())) throw new ShotsError(`${file}: shots doc takes ${DOC_EXTS.join(' ')}`);
   }
+  requireTools(files.every((file) => extname(file).toLowerCase() === '.pdf') ? ['uv'] : ['soffice', 'uv']);
   const run = await startRun(ctx);
   await mkdir(join(run.dir, 'shots'), { recursive: true });
   const profile = await mkdtemp(join(os.tmpdir(), 'shots-lo-'));
