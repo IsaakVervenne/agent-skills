@@ -1,5 +1,5 @@
 # /// script
-# requires-python = ">=3.11"
+# requires-python = ">=3.11,<3.15"  # pymupdf 2.1 needs onnxruntime, which has no wheels for Python 3.15
 # dependencies = ["pymupdf==2.1"]
 # ///
 """Renders and measures one PDF for `shots doc` (doc.mjs runs this with `uv run --script`).
