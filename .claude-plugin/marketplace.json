@@ -48,6 +48,13 @@
       "description": "Research over a codebase, documents or mixed sources, with checked claims and kept reports. Starts 4 subagents or more",
       "category": "research",
       "license": "MIT"
+    },
+    {
+      "name": "perf-pass",
+      "source": "./skills/perf-pass",
+      "description": "Measure, optimise and review performance in three hand-offs. Starts 3 subagents, one after the other",
+      "category": "development",
+      "license": "MIT"
     }
   ]
 }

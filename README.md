@@ -12,9 +12,10 @@ agent loads when a task calls for it. Each folder in [`skills/`](skills) works o
 | [`scope-audit`](#scope-audit) | A second opinion on whether the work still fits the goal, and a shorter route |
 | [`panel-review`](#panel-review) | Independent reviews of a plan, document or design, merged into one list. **Starts 2 subagents or more** |
 | [`research-swarm`](#research-swarm) | Research over a codebase or a pile of documents, with checked claims. **Starts 4 subagents or more** |
+| [`perf-pass`](#perf-pass) | Measure, optimise and check performance in three hand-offs. **Starts 3 subagents** |
 
-The skills marked with a number of subagents use several times the tokens of a normal task. They start only when you type
-their name, such as `/panel-review`. Claude cannot start them by itself.
+The last three use several times the tokens of a normal task. They start only when you type their name, such as
+`/panel-review`. Claude cannot start them by itself.
 
 ## Install
 
@@ -157,6 +158,17 @@ For a question about the web alone, use `/deep-research`, which is built into Cl
 codebase, a folder of documents, or a mix of those with the web.
 
 [Instructions for the agent](skills/research-swarm/SKILL.md)
+
+## perf-pass
+
+Type `/perf-pass` and what is slow. One subagent builds a repeatable benchmark and commits the numbers before any change. A
+second optimises against them, one commit per fix. A third measures both versions again and reviews the changes. The work
+ends on a branch. Nothing is merged or pushed without your request.
+
+This split is useful when the cause is unclear, or when you need numbers that hold up. For one obvious cause, the skill says so
+and offers to fix it directly. The benchmark runs on your machine, so it says nothing certain about production.
+
+[Instructions for the agent](skills/perf-pass/SKILL.md)
 
 ## How this was made
 
