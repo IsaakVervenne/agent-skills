@@ -3,7 +3,7 @@
 // Everything specific to your app belongs in this file.
 //
 // Placeholders in strings: {port.<name>} is a free port per run, {data} a folder that survives between runs, {tmp} a
-// fresh folder per run, {root} the project root.
+// fresh folder per run (in the run folder, deleted when the run ends), {root} the project root.
 
 export const shotsVersion = 1;
 

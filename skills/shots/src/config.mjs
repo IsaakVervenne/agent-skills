@@ -2,8 +2,8 @@
 // services with free named ports, readiness polling and process-group teardown.
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { closeSync, existsSync, openSync, readFileSync } from 'node:fs';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { closeSync, existsSync, openSync, readFileSync, rmSync } from 'node:fs';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { homedir } from 'node:os';
 import { delimiter, dirname, isAbsolute, join, resolve } from 'node:path';
@@ -278,13 +278,13 @@ function pathFor(major) {
 
 /**
  * Where a run keeps state between runs: {data} and the prepare stamps live under .shots/, which the project
- * git-ignores.
+ * git-ignores. {tmp} is not here: it belongs to one run and lives in that run's folder.
  * @param {string} cwd
  * @param {string} out   the --out folder
  */
 export function stateDirs(cwd, out = '.shots') {
   const root = resolve(cwd, out);
-  return { data: join(root, 'data'), cache: join(root, 'cache'), tmp: join(root, 'tmp') };
+  return { data: join(root, 'data'), cache: join(root, 'cache') };
 }
 
 /**
@@ -323,25 +323,27 @@ async function tail(file, lines = 15) {
  * Runs the prepare steps. Each step is skipped when the hash of its cacheOn files, its command and its Node
  * are the same as last time and its `creates` path exists. Exit 3 when a step fails.
  * @param {Config} config
- * @param {{ cwd: string, out: string, logDir: string, log: (m: string) => void }} ctx
+ * @param {{ cwd: string, out: string, logDir: string, tmp: string, log: (m: string) => void }} ctx
  * @returns {Promise<{ ran: number, skipped: number }>}
  */
 export async function prepare(config, ctx) {
   const dirs = stateDirs(ctx.cwd, ctx.out);
   await mkdir(dirs.cache, { recursive: true });
   await mkdir(dirs.data, { recursive: true });
-  const vars = { data: dirs.data, root: ctx.cwd, tmp: dirs.tmp };
+  const vars = { data: dirs.data, root: ctx.cwd, tmp: ctx.tmp };
   let ran = 0;
   let skipped = 0;
   for (const [i, step] of config.prepare.entries()) {
     const cmd = fill(step.cmd, vars);
-    const h = createHash('sha256').update(`${step.cwd}\n${cmd}\n${step.node ?? ''}\n`);
+    // {tmp} is another path in every run, so the hashes keep the placeholder: else a step that uses it never skips.
+    const id = `${step.cwd}\n${fill(step.cmd, { ...vars, tmp: '{tmp}' })}`;
+    const h = createHash('sha256').update(`${id}\n${step.node ?? ''}\n`);
     for (const f of step.cacheOn) {
       const path = resolve(step.cwd, fill(f, vars));
       h.update(existsSync(path) ? readFileSync(path) : 'missing');
     }
     const key = h.digest('hex');
-    const stamp = join(dirs.cache, `prepare-${createHash('sha256').update(`${step.cwd}\n${cmd}`).digest('hex').slice(0, 16)}`);
+    const stamp = join(dirs.cache, `prepare-${createHash('sha256').update(id).digest('hex').slice(0, 16)}`);
     const creates = step.creates ? resolve(step.cwd, fill(step.creates, vars)) : null;
     const same = step.cacheOn.length > 0 && (await readFile(stamp, 'utf8').catch(() => '')) === key;
     if (same && (!creates || existsSync(creates))) {
@@ -419,18 +421,18 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /**
  * Starts the services in order, each in its own process group, and waits for its ready URL. A service that exits
  * or stays unready ends the run with exit 3 and the tail of its log. The returned stop() kills every group; it also
- * runs on SIGINT, SIGTERM and SIGHUP, because a timeout around `shots` signals only the engine's own group.
+ * runs on SIGINT, SIGTERM and SIGHUP, because a timeout around `shots` signals only the engine's own group. A signal
+ * skips the caller's cleanup, so it deletes ctx.tmp here too.
  * @param {Config} config
- * @param {{ cwd: string, out: string, logDir: string, log: (m: string) => void }} ctx
+ * @param {{ cwd: string, out: string, logDir: string, tmp: string, log: (m: string) => void }} ctx
  * @returns {Promise<{ ports: Record<string, number>, baseUrl: string, vars: Record<string, string>, stop(): Promise<void> }>}
  */
 export async function startServices(config, ctx) {
   const dirs = stateDirs(ctx.cwd, ctx.out);
   const names = [...new Set(config.services.flatMap((s) => s.ports))];
   const ports = await freePorts(names);
-  await mkdir(dirs.tmp, { recursive: true });
   /** @type {Record<string, string>} */
-  const vars = { data: dirs.data, root: ctx.cwd, tmp: dirs.tmp };
+  const vars = { data: dirs.data, root: ctx.cwd, tmp: ctx.tmp };
   for (const [n, p] of Object.entries(ports)) vars[`port.${n}`] = String(p);
 
   /** @type {{ name: string, pid: number }[]} */
@@ -438,6 +440,9 @@ export async function startServices(config, ctx) {
   const killAll = () => running.forEach((r) => killGroup(r.pid, 'SIGKILL'));
   const onSignal = () => {
     killAll();
+    try {
+      rmSync(ctx.tmp, { recursive: true, force: true, maxRetries: 3 });
+    } catch {}
     process.exit(130);
   };
   for (const sig of /** @type {NodeJS.Signals[]} */ (['SIGINT', 'SIGTERM', 'SIGHUP'])) process.once(sig, onSignal);
@@ -453,7 +458,6 @@ export async function startServices(config, ctx) {
     killAll();
     for (const sig of /** @type {NodeJS.Signals[]} */ (['SIGINT', 'SIGTERM', 'SIGHUP'])) process.off(sig, onSignal);
     process.off('exit', killAll);
-    await rm(dirs.tmp, { recursive: true, force: true });
   };
 
   try {
